@@ -15,7 +15,7 @@ const servers = [];
 after(() => servers.forEach((server) => server.close()));
 
 /** The test offer's terms at the policy's amount: the base units its
- * price, in sat a NEX of 10^6 base units, gives, rounded down. */
+ * price, in sat a million NX, gives, rounded down. */
 const OFFER = JSON.parse(testOffer('http://relay.invalid'));
 const TERMS = { ...OFFER.template, btc_amount: POLICY.btc_amount, nex_amount: Math.floor((POLICY.btc_amount * 1_000_000) / OFFER.quote.price) };
 
@@ -194,7 +194,7 @@ test('the funding pays the backend’s estimate, floored at the relay minimum', 
 
 test('an offer the policy refuses is refused before anything of the swap is saved', async () => {
   const store = new MemoryStore();
-  await assert.rejects(world({ store, policy: { ...POLICY, price: POLICY.price + 1 } }), /^Error: refused: the offer asks 2000000 sat a NEX/);
+  await assert.rejects(world({ store, policy: { ...POLICY, price: POLICY.price + 1 } }), /^Error: refused: the offer asks 2000000 sat a million NX/);
   await assert.rejects(world({ store, policy: { ...POLICY, btc_amount: OFFER.quote.max_btc_amount + 1 } }), /^Error: refused: the offer takes 10000 to 1000000 sat/);
   await assert.rejects(world({ store, policy: { ...POLICY, btc_amount: OFFER.quote.min_btc_amount - 1 } }), /^Error: refused: the offer takes/);
   assert.deepEqual(store.puts.map(([key]) => key), ['wallet']);
@@ -209,7 +209,7 @@ test('the refund lands in the wallet, and the deadlines show where it is', async
   const { w, run, funding } = await funded();
   const lookups = call('watchBuyer', (await w.store.get(`swap:${w.buyer.swapId}`)).state).bitcoin;
   assert.deepEqual(w.buyer.status().deadlines, { cancel: null, refund: null, punish: null });
-  // The funding is in block 101; the NEX lock never comes.
+  // The funding is in block 101; the NX lock never comes.
   confirm(w, funding);
   const lockHeight = w.chain.height;
   await until(() => w.buyer.status().confirmations.funding === 1);
@@ -440,7 +440,7 @@ test('a backend’s refusal stands through rounds that only take messages', asyn
   await again.stop();
 });
 
-/** The seller, its lock `funding` confirmed, locks its NEX and sends the
+/** The seller, its lock `funding` confirmed, locks its NX and sends the
  * CID into whatever session is open, at once. */
 function sellerLocksNex(w, funding) {
   confirm(w, funding);
@@ -455,13 +455,13 @@ function sellerLocksNex(w, funding) {
   assert.equal(kind(w.seller.state()), 'AwaitRedeemSignature');
 }
 
-/** The buyer's saved state, once it holds the NEX lock's CID. */
+/** The buyer's saved state, once it holds the NX lock's CID. */
 async function cidArrives(w) {
   const cid = async () => JSON.parse((await w.store.get(`swap:${w.buyer.swapId}`)).state).AwaitNexLock?.cid;
   await until(async () => (await cid()) != null).catch((e) => assert.fail(`${e.message}: ${JSON.stringify(w.buyer.status())}`));
 }
 
-test('a session lost once the lock is out is met again, and the NEX lock it missed arrives', async () => {
+test('a session lost once the lock is out is met again, and the NX lock it missed arrives', async () => {
   const { w, run, funding } = await funded();
   // The page's session drops, and the seller's CID goes with it: the
   // buyer, with none, would never read Nexus.
@@ -511,10 +511,10 @@ function sellerSees(w, event) {
   return actions.filter((action) => action.Broadcast).map((action) => action.Broadcast);
 }
 
-test('a punished page asks the seller for s once a resume, and claims the NEX with it', async () => {
+test('a punished page asks the seller for s once a resume, and claims the NX with it', async () => {
   const clock = { offset: 0 };
   const { w, run, funding } = await funded({ extra: { now: () => Date.now() + clock.offset } });
-  // The page goes before the NEX lock lands: it never signs the redeem.
+  // The page goes before the NX lock lands: it never signs the redeem.
   await run.stop();
   sellerLocksNex(w, funding);
   const lockHeight = w.chain.height;
@@ -645,7 +645,7 @@ test('the page must stay open only while the redeem is signed and unsettled', as
   const status = (state) => call('buyerStatus', JSON.stringify(state), null).must_stay_open;
   const { w, run, record } = await funded();
   await run.stop();
-  assert.equal(status(JSON.parse(record.state)), false, 'awaiting the NEX lock');
+  assert.equal(status(JSON.parse(record.state)), false, 'awaiting the NX lock');
   const locked = JSON.parse(record.state).AwaitNexLock.locked;
   // An adaptor signature, as the redeem's is: the seller's refund one.
   const redeem = locked.refund;
@@ -985,7 +985,7 @@ test('onAcquired says when the tab holds the store, after onWaiting if it waited
   assert.deepEqual(events, ['first holds', 'second waits', 'second holds']);
 });
 
-test('status() carries the amounts, the confirmations asked for, the NEX address and whether it runs', async () => {
+test('status() carries the amounts, the confirmations asked for, the NX address and whether it runs', async () => {
   const w = await world();
   const terms = {
     btc_amount: TERMS.btc_amount,
@@ -1168,7 +1168,7 @@ test('every public method of Wallet and Buyer documents what it returns', async 
 });
 
 /** The funded swap's record, its state moved on to one that watches
- * Nexus: the NEX lock seen at a CID, or the claim. */
+ * Nexus: the NX lock seen at a CID, or the claim. */
 function watchingNexus(record) {
   const { locked } = JSON.parse(record.state).AwaitNexLock;
   return [
@@ -1534,7 +1534,7 @@ test('a Nexus node that never answers delays no cancel or refund, and the round 
 test('a node moved to another Nexus sets no fee floor for the offer', async () => {
   const w = await world();
   // Checked at prepare; then on another Nexus, whose relay floor the
-  // offer's NEX fee is below.
+  // offer's NX fee is below.
   w.node.genesis = 'another';
   w.node.minRelayFee = '1000000000';
   deposit(w, 1_100_000);

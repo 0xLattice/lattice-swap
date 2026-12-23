@@ -1,6 +1,6 @@
-//! Nexus side of a NEX<->BTC atomic swap.
+//! Nexus side of an NX<->BTC atomic swap.
 //!
-//! The NEX lock address belongs to the Ed25519 key `(s + b)·G`, where `s` and
+//! The NX lock address belongs to the Ed25519 key `(s + b)·G`, where `s` and
 //! `b` are the two parties' key shares. Neither share can sign for it alone;
 //! whoever learns both signs an ordinary Lattice transaction with the summed
 //! scalar. Lattice verifies standard Ed25519, which never sees how the scalar
@@ -65,7 +65,7 @@ impl Drop for KeyShare {
 /// `None` if either share or the sum is the identity or has a small-order
 /// component: such a lock key is not `x·G` for the joint secret, and
 /// cofactorless verifiers (BoringSSL) would reject most honest signatures,
-/// stranding the NEX. This does not stop a rogue key (`b·G = X - a·G`); the
+/// stranding the NX. This does not stop a rogue key (`b·G = X - a·G`); the
 /// counterparty's share is only safe to use after its cross-curve proof
 /// verifies.
 pub fn joint_public_key(a: &EdwardsPoint, b: &EdwardsPoint) -> Option<[u8; 32]> {

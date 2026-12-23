@@ -126,7 +126,7 @@ impl Config {
 
 /// A swap's record, as the browser keeps it in its store: the offer and the
 /// policy it was prepared with, its state until it takes its offer, the
-/// hello to send once it does, whether it has, and where the NEX goes.
+/// hello to send once it does, whether it has, and where the NX goes.
 /// What else a record holds is kept as it is.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct Record {
@@ -625,7 +625,7 @@ impl Wallet {
 
     /// A swap of `offer`, an offer's text, that the buyer agreed to by
     /// `policy`, funded from this wallet: its record saved, nothing sent.
-    /// The NEX goes to `nex_address`, a refund to the wallet. Refuses the
+    /// The NX goes to `nex_address`, a refund to the wallet. Refuses the
     /// offer as the CLI's `take` would, and while another swap runs. A swap
     /// prepared before that never took its offer is dropped: nothing was
     /// sent for it.

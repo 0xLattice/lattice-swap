@@ -53,13 +53,13 @@ pub fn stale(
     let age = now.saturating_sub(tip.time.min(seen));
     if tip.headers > tip.height {
         Some(format!(
-            "the node has blocks to {} of headers to {}: no redeem or NEX lock starts until it \
+            "the node has blocks to {} of headers to {}: no redeem or NX lock starts until it \
              catches up",
             tip.height, tip.headers
         ))
     } else if age > max_tip_age {
         Some(format!(
-            "the node's tip, block {}, is {} minutes old: no redeem or NEX lock starts until it \
+            "the node's tip, block {}, is {} minutes old: no redeem or NX lock starts until it \
              has a fresh one, since a stalled or cut-off node hides the swap's deadlines",
             tip.height,
             age / 60
@@ -143,7 +143,7 @@ pub fn one_tip(before: &Health, after: &Health) -> bool {
 }
 
 /// Refuses a node whose `/api/chain/info` is not on the Nexus of
-/// `expected`, where a NEX lock is worthless: checked every round, first,
+/// `expected`, where an NX lock is worthless: checked every round, first,
 /// so nothing a node on another Nexus shows is read.
 pub fn nexus_genesis(chain_info: &Value, expected: &str) -> Result<(), NodeRefusal> {
     match parse::genesis(chain_info) {

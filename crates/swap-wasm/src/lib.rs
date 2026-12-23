@@ -42,7 +42,7 @@ use wasm_bindgen::prelude::*;
 type Result<T> = std::result::Result<T, String>;
 
 /// A seller's swap with fresh secrets: its state. `nex_address` holds the
-/// NEX to sell; the payouts are scripts in hex.
+/// NX to sell; the payouts are scripts in hex.
 #[wasm_bindgen(js_name = newSeller)]
 pub fn new_seller(
     terms: &str,
@@ -61,7 +61,7 @@ pub fn new_seller(
 }
 
 /// A buyer's swap with fresh secrets, and the hello that opens it: a step.
-/// The NEX arrives at `nex_address`; the refund payout is a script in hex.
+/// The NX arrives at `nex_address`; the refund payout is a script in hex.
 #[wasm_bindgen(js_name = startBuyer)]
 pub fn start_buyer(terms: &str, refund_payout: &str, nex_address: &str) -> Result<String> {
     let (buyer, actions) = Buyer::start(parse(terms)?, script(refund_payout)?, nex_address.into())
@@ -312,7 +312,7 @@ pub fn bitcoin_key_of(wif: &str, network: &str) -> Result<String> {
 }
 
 /// Whether `text` is spelled as Lattice spells a CID, as a Nexus address
-/// is: NEX paid to anything else is lost.
+/// is: NX paid to anything else is lost.
 #[wasm_bindgen(js_name = isCid)]
 pub fn is_cid(text: &str) -> bool {
     swap_nexus_tx::is_cid(text)
@@ -449,8 +449,8 @@ fn listed(listing: &relay_dir::Listing) -> Result<String> {
 
 /// The offer in `text`, as the CLI's `take` reads one: it names where to
 /// find the seller, and the seller signed its quote and terms (strictly).
-/// The offer as JSON: its `quote` holds the `price`, in satoshis a NEX of
-/// 1,000,000 base units, and the `min_btc_amount` and `max_btc_amount` a
+/// The offer as JSON: its `quote` holds the `price`, in satoshis for
+/// 1,000,000 NX, and the `min_btc_amount` and `max_btc_amount` a
 /// buyer picks between.
 #[wasm_bindgen(js_name = decodeOffer)]
 pub fn decode_offer(text: &str) -> Result<String> {
@@ -460,7 +460,7 @@ pub fn decode_offer(text: &str) -> Result<String> {
 /// Why a buyer refuses an offer, as the CLI's `take` refuses it, or null.
 /// `{"offer", "policy", "network", "nexus_genesis", "fee_estimate",
 /// "min_relay_fee"}` in: the policy as [`Policy`], its bounds defaulting to
-/// the CLI's, so mainnet NEX for BTC on another network than Bitcoin's is
+/// the CLI's, so mainnet NX for BTC on another network than Bitcoin's is
 /// refused unless it sets `test_btc_for_mainnet_nex`; `fee_estimate` the estimate for 6 blocks in sat/kvB, or null
 /// where there is none; `min_relay_fee` the Nexus node's.
 #[wasm_bindgen(js_name = checkOffer)]

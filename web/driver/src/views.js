@@ -163,8 +163,8 @@ export async function nexusView(nexus, watch, genesis) {
 }
 
 /** Refuses a node that takes no transactions, as the page submits its
- * claim through it, then a node on another Nexus than `genesis`, where a
- * NEX lock is worthless, or one that keeps no state of past blocks and so
+ * claim through it, then a node on another Nexus than `genesis`, where an
+ * NX lock is worthless, or one that keeps no state of past blocks and so
  * cannot say how deep a transaction is: the CLI's own checks of a public
  * node, swap-wasm's `checkNexus`, on what this reads. */
 export async function checkNexus(nexus, genesis) {

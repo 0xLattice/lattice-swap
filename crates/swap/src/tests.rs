@@ -306,7 +306,7 @@ impl Locked {
         buyer.watch().nexus.unwrap().lock_address
     }
 
-    /// The seller signs and submits its NEX lock; it is not mined yet.
+    /// The seller signs and submits its NX lock; it is not mined yet.
     fn nex_signed(self) -> (Seller, Buyer, swap_nexus_tx::Transaction) {
         // Deep enough for `btc_deep` too.
         let (seller, actions) = self.seller.step(btc(3, None, None));
@@ -316,7 +316,7 @@ impl Locked {
         (seller, self.buyer, submitted(&actions))
     }
 
-    /// The seller's NEX lock is mined and the buyer has its CID.
+    /// The seller's NX lock is mined and the buyer has its CID.
     fn nex_locked(self) -> (Seller, Buyer, swap_nexus_tx::Transaction) {
         let (seller, buyer, lock) = self.nex_signed();
         let (seller, actions) =
@@ -434,7 +434,7 @@ fn no_redeem_signature_cancels_refunds_and_reclaims_the_nex() {
         swap.unsigned_tx(lock, Spend::Refund).compute_txid()
     );
 
-    // The refund in the mempool gives the seller `b`; it claims its NEX back.
+    // The refund in the mempool gives the seller `b`; it claims its NX back.
     let (seller, _) = seller.step(btc(22, Some((cancel, 1)), Some((refund, 0))));
     let (seller, actions) = seller.step(nexus(account(500_000, 0), None));
     let claim = submitted(&actions);
@@ -467,14 +467,14 @@ fn a_silent_buyer_is_punished_after_t2() {
     let (seller, _) = seller.step(btc(31, Some((cancel, 11)), Some((punish, 1))));
     assert!(
         matches!(seller, Seller::Punished { .. }),
-        "its NEX lock landed"
+        "its NX lock landed"
     );
     assert_eq!(seller.outcome(), None);
 }
 
 /// Both parties once the buyer went dark before its redeem signature and
 /// missed its refund: the seller's punish is `btc_confirmations` deep, the
-/// NEX waits at the lock address, the buyer asks for `s`. With the
+/// NX waits at the lock address, the buyer asks for `s`. With the
 /// seller's view of that punish, its payout spent by a child paying
 /// `child_fee`, if one is given.
 struct Punished {
@@ -546,7 +546,7 @@ fn punish_child(punish: &Transaction, fee: u64) -> Transaction {
 }
 
 /// As eigenwallet's ASB answers a cooperative redeem after punish: the
-/// punished buyer asks, the seller gives `s`, and the buyer claims the NEX
+/// punished buyer asks, the seller gives `s`, and the buyer claims the NX
 /// with it, to its own address. The seller ends `Punished` once the lock
 /// address has signed; the buyer `Swapped`.
 #[test]
@@ -672,7 +672,7 @@ fn a_buyer_refused_as_not_yet_punished_asks_once_more() {
     assert_eq!(buyer.outcome(), Some(Outcome::Punished));
 }
 
-/// Given `s`, a buyer that never saw the NEX lock confirmed may read the
+/// Given `s`, a buyer that never saw the NX lock confirmed may read the
 /// lock address empty: it keeps its secrets, and a resume asks again and
 /// claims with what the lock then holds.
 #[test]
@@ -783,7 +783,7 @@ fn cancel_and_refund(buyer: Buyer) -> (Transaction, Transaction) {
     (cancel.clone(), refund.clone())
 }
 
-/// What a buyer with the NEX lock's CID does the block before cancel.
+/// What a buyer with the NX lock's CID does the block before cancel.
 fn locked_buyer_at_t1_minus_one() -> (Vec<Action>, Buyer) {
     let (_, buyer, _) = locked().nex_locked();
     let (buyer, actions) = buyer.step(btc(19, None, None));
@@ -1262,8 +1262,8 @@ fn a_spent_lock_with_nothing_to_claim_is_drained() {
     assert_eq!(buyer.outcome(), Some(Outcome::Drained));
 }
 
-/// The seller, its NEX locked and the buyer's refund seen, about to claim
-/// the NEX back.
+/// The seller, its NX locked and the buyer's refund seen, about to claim
+/// the NX back.
 fn seller_claiming() -> Seller {
     let (seller, buyer, _) = locked().nex_locked();
     let (seller, _) = seller.step(btc(20, None, None));
@@ -1372,7 +1372,7 @@ fn the_seller_state_never_holds_its_nexus_key() {
 }
 
 /// Every seller state names the address it sells from until it is done,
-/// and asks for its key only until the NEX lock is signed.
+/// and asks for its key only until the NX lock is signed.
 #[test]
 fn the_seller_needs_its_nexus_key_only_until_the_lock_is_signed() {
     let funding = locked().seller;
@@ -1710,7 +1710,7 @@ fn the_seller_ends_on_a_punish_of_its_own_making() {
 }
 
 /// A seller that first sees the buyer's refund already deep still reads it
-/// as a refund, recovers `b` and claims its NEX back.
+/// as a refund, recovers `b` and claims its NX back.
 #[test]
 fn a_refund_first_seen_deep_is_still_a_refund() {
     let locked = locked();
@@ -2657,7 +2657,7 @@ fn a_flood_from_one_source_evicts_only_its_own() {
 
 // The mainnet audit's findings, each pinned.
 
-/// A NEX lock CID that is not one is refused on receipt: the buyer waits
+/// An NX lock CID that is not one is refused on receipt: the buyer waits
 /// on, watching nothing on Nexus.
 #[test]
 fn a_nex_lock_cid_that_is_not_one_is_refused() {
@@ -2810,7 +2810,7 @@ fn a_stale_view_starts_no_redeem_but_sends_a_sent_one_again() {
     }
 }
 
-/// The NEX is locked only on a view that can tell the window is open.
+/// The NX is locked only on a view that can tell the window is open.
 #[test]
 fn a_stale_view_locks_no_nex() {
     let (seller, actions) = locked().seller.step(stale(2, None, None));
@@ -3089,7 +3089,7 @@ fn the_state_is_saved_before_its_actions() {
     assert_eq!(node.0.borrow().saved, ["Cancelling"]);
 }
 
-/// The buyer signs the redeem only once the NEX lock is
+/// The buyer signs the redeem only once the NX lock is
 /// `nex_confirmations` deep.
 #[test]
 fn the_buyer_signs_only_on_a_deep_nex_lock() {
@@ -3151,7 +3151,7 @@ fn a_redeem_never_sent_is_not_sent_against_a_pooled_cancel() {
     assert!(actions.is_empty());
 }
 
-/// A funding first seen past the redeem window is cancelled: no NEX is
+/// A funding first seen past the redeem window is cancelled: no NX is
 /// locked for it.
 #[test]
 fn a_funding_first_seen_past_the_window_is_cancelled() {
@@ -3219,7 +3219,7 @@ fn a_claim_is_done_only_nex_confirmations_deep() {
     let shown = status::buyer_status(&buyer, None);
     assert_eq!(
         shown["phase"], "received",
-        "in a block over a deep lock: the NEX is at the address"
+        "in a block over a deep lock: the NX is at the address"
     );
     assert_eq!(shown["confirmations"]["claim"], 2);
     assert!(!buyer.must_stay_open());
@@ -3318,7 +3318,7 @@ fn a_swap_runs_in_one_driver_at_a_time() {
     assert!(resume().is_ok());
 }
 
-/// The NEX lock debits `nex_amount + nex_fee`, which must fit a signed
+/// The NX lock debits `nex_amount + nex_fee`, which must fit a signed
 /// amount, or the seller could not build it once the BTC is locked.
 #[test]
 fn terms_whose_nex_debit_does_not_fit_are_refused() {
@@ -3363,7 +3363,7 @@ fn an_urgent_bump_in_trouble_is_logged_at_every_block() {
 }
 
 /// A refund pooled on a cancel that displaced a seen redeem comes only
-/// from a buyer racing it, who holds `s` and may have taken the NEX: the
+/// from a buyer racing it, who holds `s` and may have taken the NX: the
 /// seller keeps sending its redeem, from `Redeeming` or `Cancelling`, and
 /// once cancelling claims beside it, until the refund is
 /// `btc_confirmations` deep. A refund with no seen redeem gives `b` at once.
@@ -3471,7 +3471,7 @@ fn buyer_refund(buyer: Buyer, cancel: &Transaction) -> Transaction {
 }
 
 /// With cancel 3 deep to count: a seller that sent the redeem learns `b`
-/// from a refund on a cancel only 1 deep. It claims the NEX, and still
+/// from a refund on a cancel only 1 deep. It claims the NX, and still
 /// watches Bitcoin. Returns the claim, the redeem, cancel and refund.
 fn seller_claiming_beside_a_redeem() -> (Seller, swap_nexus_tx::Transaction, [Transaction; 3]) {
     let (seller, txs) = seller_beside_a_redeem();
@@ -3512,7 +3512,7 @@ fn a_claim_goes_on_beside_a_redeem_a_reorg_can_still_confirm() {
 }
 
 /// A claim that lands beside the fought redeem ends the fight: the seller
-/// has its NEX, sends the redeem no more, and ends `Refunded` at the next
+/// has its NX, sends the redeem no more, and ends `Refunded` at the next
 /// Bitcoin view before `t2`.
 #[test]
 fn a_claim_that_lands_beside_a_redeem_ends_the_fight() {
@@ -3527,7 +3527,7 @@ fn a_claim_that_lands_beside_a_redeem_ends_the_fight() {
 }
 
 /// Nothing locked, and nothing can be any more, while the redeem is fought
-/// for: the seller never parted with its NEX, and ends `Refunded` at the
+/// for: the seller never parted with its NX, and ends `Refunded` at the
 /// next Bitcoin view, which is what tells whether a punish can still win.
 #[test]
 fn an_empty_lock_during_the_fight_ends_refunded() {
@@ -3568,7 +3568,7 @@ fn an_empty_lock_after_t2_leaves_punish_to_decide() {
 }
 
 /// A punish that gets deep while the claim is still pending, its Nexus
-/// node down or the NEX lock not yet landed, keeps the claim: the seller
+/// node down or the NX lock not yet landed, keeps the claim: the seller
 /// goes on submitting it, and ends `Punished` once it lands, holding both.
 #[test]
 fn a_deep_punish_leaves_a_pending_claim_to_finish() {
@@ -3927,7 +3927,7 @@ fn a_view_looks_up_the_swaps_own_spends() {
 }
 
 /// A copy of the buyer saved before it signed the redeem (a restored backup,
-/// an old swap file) still claims the NEX once the seller redeems with the
+/// an old swap file) still claims the NX once the seller redeems with the
 /// adaptor signature the live buyer sent: signing it again gives the same
 /// one, and a copy that sees the redeem first derives it.
 #[test]
@@ -3997,7 +3997,7 @@ fn a_stored_random_nonce_adaptor_still_recovers() {
     let (swap, lock) = locked.swap();
     let (seller, buyer, _) = locked.nex_locked();
     let Buyer::AwaitNexLock { .. } = &buyer else {
-        panic!("awaiting the NEX lock");
+        panic!("awaiting the NX lock");
     };
     // Rebuild the state v0.1.0 saved after sending its redeem signature.
     let mut state = serde_json::to_value(&buyer).unwrap();
@@ -4160,7 +4160,7 @@ impl Transport for Recording {
     }
 }
 
-/// A buyer resumed with no session while it waits for the NEX lock's CID,
+/// A buyer resumed with no session while it waits for the NX lock's CID,
 /// which the seller sent into the lost one: its driver meets the seller at
 /// the rendezvous, sends its cancel signature again and takes the CID.
 #[cfg(feature = "native")]
@@ -5600,7 +5600,7 @@ fn a_resumed_buyer_refunds_while_its_nexus_node_fails_its_check() {
     }
 }
 
-/// The locked buyer, told of the NEX lock's CID: it watches Nexus.
+/// The locked buyer, told of the NX lock's CID: it watches Nexus.
 #[cfg(feature = "native")]
 fn watching_nex_lock(locked: &Locked) -> Buyer {
     let cid = Message::NexLocked {
@@ -5638,7 +5638,7 @@ impl Machine for NexusCounting {
         false
     }
     fn watch(&self) -> Watch {
-        // The test buyer's NEX address is no CID a node reads.
+        // The test buyer's NX address is no CID a node reads.
         let mut watch = self.watcher.watch();
         if let Some(nexus) = &mut watch.nexus {
             nexus.own_address = swap_nexus_tx::address(&[6; 32]);
@@ -5873,7 +5873,7 @@ fn a_node_that_hangs_on_submits_delays_a_round_by_the_budget_at_most() {
 fn a_resumed_refund_goes_on_whatever_its_nexus_node_does() {
     use bitcoin::consensus::encode::serialize_hex;
     let (_, buyer, _) = locked().nex_locked();
-    // Paid to a NEX address a node reads, so a good node's views pass: the
+    // Paid to an NX address a node reads, so a good node's views pass: the
     // fixtures' is no CID.
     let paid_to = swap_nexus_tx::address(&[6; 32]);
     let buyer = serde_json::to_string(&buyer).unwrap();

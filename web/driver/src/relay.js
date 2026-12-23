@@ -5,7 +5,7 @@ import { ESPLORA_TIMEOUT } from './esplora.js';
 import { wasm } from './wasm.js';
 
 /** The offers `relay` lists, each as its text, which `decodeOffer` reads:
- * its `quote` holds the `price`, in sat a NEX of 1,000,000 base units,
+ * its `quote` holds the `price`, in sat for 1,000,000 NX,
  * and the `min_btc_amount` and `max_btc_amount` a buyer picks between.
  * Read within `timeout` ms, as an Esplora's answers: a relay that hangs
  * fails the list, not freezes it. */

@@ -225,7 +225,7 @@ pub fn start_through<M: Machine, B: Bitcoin>(
 /// `nex_address` is a Nexus address: dials the seller, or reaches it
 /// through the offer's relay, asks for the policy's amount, and starts the
 /// buyer on the terms the seller fixes, once they are the ones asked for,
-/// refunding to `refund` and paid the NEX at `nex_address`.
+/// refunding to `refund` and paid the NX at `nex_address`.
 #[allow(clippy::too_many_arguments)]
 pub fn take<B: Bitcoin>(
     offer: Offer,
@@ -332,10 +332,10 @@ fn reconnect(rejoin: Result<Option<SessionFile>>) -> Option<Reconnect<Session>> 
 
 /// Why the node `client` asks is no node to trade on the Nexus of
 /// `genesis` through, if it is not, as [`check_node`](rpc::parse::check_node)
-/// says: one on another Nexus, where a NEX lock is worthless; then one that
+/// says: one on another Nexus, where an NX lock is worthless; then one that
 /// cannot say how deep a transaction is. It works that out from past blocks
 /// and the state after them, which a node run with `--state tip` or `none`,
-/// or `--block-bodies none`, does not keep: every NEX lock would look
+/// or `--block-bodies none`, does not keep: every NX lock would look
 /// unmined, and every claim drained. Its read of an account after the block
 /// halfway up the chain shows whether it keeps that state; a chain too
 /// short to tell passes.
@@ -372,7 +372,7 @@ pub fn check_once(mut check: impl FnMut(&Client) -> Result<()> + Send + 'static)
 }
 
 /// A Nexus address as Lattice prints one: a CIDv1, dag-cbor, sha2-256, in
-/// lowercase base32. NEX paid to anything else is lost.
+/// lowercase base32. NX paid to anything else is lost.
 pub fn check_nex_address(text: &str) -> Result<()> {
     if !swap_nexus_tx::is_cid(text) {
         return Err(format!("{text} is not a Nexus address").into());

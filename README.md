@@ -1,10 +1,10 @@
 # lattice-swap
 
-Trustless atomic swaps between NEX (Nexus) and BTC.
+Trustless atomic swaps between NX (Nexus) and BTC.
 
 The swap uses adaptor signatures. Bitcoin carries every timelock: a Taproot
 2-of-2 lock with cancel, refund and punish paths. The Nexus side is two
-ordinary transfers: the seller locks NEX at the address of a key split between
+ordinary transfers: the seller locks NX at the address of a key split between
 the two parties (`address(sG + bG)`), and whoever learns both shares claims it.
 Each party's Bitcoin claim reveals exactly the share the other party needs, so
 no Nexus consensus change is required.
@@ -123,13 +123,13 @@ your bitcoind, not both; `--nexus-url` for another node, and with
 `bitcoin: public <url>` or `bitcoin: your node <url>`, and the same for
 nexus; `--esplora` naming the mempool.space URL for `--btc-network` is
 public too. A public node is trusted for what it shows: a seller trusts
-mempool.space for how deep the buyer's BTC lock is before it locks its NEX,
-and a public Nexus node for its claim of the NEX back on a refund, so keep
+mempool.space for how deep the buyer's BTC lock is before it locks its NX,
+and a public Nexus node for its claim of the NX back on a refund, so keep
 `--max-btc-amount` small; a buyer trusts mempool.space to show Bitcoin in
-time to refund, and a public Nexus node for how deep the NEX lock is, so
+time to refund, and a public Nexus node for how deep the NX lock is, so
 keep `--btc-amount` small. A seller also gives `s` to a buyer it punished
 once its Bitcoin node shows the punish deep, trusting the node for where
-the punish is: a lying node can let the buyer take both the NEX and its
+the punish is: a lying node can let the buyer take both the NX and its
 refund. A buyer stops refunding once its Bitcoin node shows the cancel
 output spent deep after `t2`, until a resume shows otherwise. Run your own
 nodes or keep amounts small. Each prints the note for each chain it reads
@@ -138,8 +138,8 @@ the chains at most once every 10 seconds, as the app does, however many
 messages the counterparty sends, within the node's rate limits.
 
 The Nexus this tool trades on is mainnet's, so on any `--btc-network` but
-`bitcoin` a swap trades real NEX for test coins worth nothing: `offer` and
-`take` refuse mainnet NEX (the default `--nexus-genesis`) for BTC on
+`bitcoin` a swap trades real NX for test coins worth nothing: `offer` and
+`take` refuse mainnet NX (the default `--nexus-genesis`) for BTC on
 another network unless `--test-btc-for-mainnet-nex` is given, to test with
 tiny amounts, as on signet:
 
@@ -189,7 +189,7 @@ names. By default that is mainnet's,
 `bafyreiggtg4ezifboyekbf4gxst2jr3mpjqcxsbmopy7w6fp46g4ngpgxa`, anchored in
 Bitcoin as the OP_RETURN of transaction
 `7501f77602b581f605e6bc61c310b540e17324d3cc292c18985d8a3464d23236` in block
-970053. A buyer on any other Nexus would accept a worthless NEX lock. The
+970053. A buyer on any other Nexus would accept a worthless NX lock. The
 offer's terms also name the seller's genesis, and the buyer refuses one
 other than its own, but each side's protection is its own node's check. The
 swap file keeps that genesis: `resume` refuses a `--nexus-genesis` naming
@@ -217,11 +217,11 @@ mainnet key on a private or dev chain, where a transfer it signs is valid on
 mainnet too. While a swap runs, a bitcoind that falls behind its headers,
 or whose tip is over `--max-tip-age` minutes old, 90 by default, since its
 block time or since the tool first saw it, may hide that
-the redeem window closed: the seller starts no redeem and locks no NEX on it,
+the redeem window closed: the seller starts no redeem and locks no NX on it,
 and the tool warns until it catches up. Every other spend and bump goes on.
 The seller's protection against a node someone cut off is that node's own
 connectivity: for a large swap, run a well-connected one. The seller, who
-has NEX, makes an offer, a price and the range of BTC it takes, as
+has NX, makes an offer, a price and the range of BTC it takes, as
 eigenwallet's sellers quote one, and waits for the buyer to dial:
 
 ```sh
@@ -233,8 +233,8 @@ lattice-swap offer --nex-key-file ~/.lattice-swap/nex.key \
   --nexus-url http://127.0.0.1:8080 --nexus-cookie ~/lattice/.cookie > offer
 ```
 
-The first line it prints is the offer: the quote, `--price` sats per NEX,
-1 NEX = 1,000,000 base units, for `--min-btc-amount` to `--max-btc-amount`
+The first line it prints is the offer: the quote, `--price` sats per
+1,000,000 NX, for `--min-btc-amount` to `--max-btc-amount`
 satoshis, the other terms,
 where the seller listens and its key, and a session key for the buyer. The offer is a secret: whoever holds
 it can take it, so write it where only you can read it (run `umask 077` first)
@@ -249,8 +249,8 @@ lattice-swap take offer --nex-address <your Nexus address> \
 
 `take` asks the seller for `--btc-amount` satoshis, or the most the offer
 takes if it is left out, as eigenwallet's CLI swaps up to its seller's
-maximum, and buys `floor(btc-amount × 1000000 / price)` base units, rounded
-down as eigenwallet rounds: here 400000, 0.4 NEX. What is left over, at
+maximum, and buys `floor(btc-amount × 1000000 / price)` NX, rounded
+down as eigenwallet rounds: here 400000 NX. What is left over, at
 most `ceil(price / 1000000) − 1` sat, buys nothing; eigenwallet truncates
 the same way. The seller checks the amount against its
 quote and answers with the terms at it, which the buyer takes only if they
@@ -276,7 +276,7 @@ the offer and the seller's session key, is kept beside the swap file in
   counterparty, with the same flags: the node flags, and `--max-fee-rate`,
   `--fallback-fee-rate`, `--max-fee-fraction`, `--max-tip-age` and
   `--nexus-budget`, which are not saved. A
-  seller also needs its Nexus key until the NEX lock is signed; a key given
+  seller also needs its Nexus key until the NX lock is signed; a key given
   later must still be the swap's. `refund` is the same command: a swap cancels
   and refunds by itself once its timelocks allow.
 - `lattice-swap status <swap file>` prints the state and outcome, and asks no
@@ -297,17 +297,17 @@ sat, `--max-nex-fee` 1000, `--max-t1` 288, `--min-t2` 144,
 default. The seller refuses to offer a range that is empty or whose terms do
 not work at either end: a `--min-btc-amount` below two `--btc-fee`, which
 redeem pays, plus 546 sat, the highest dust limit of a wallet's payout, or
-one that buys no more NEX than `--nex-fee`. The
+one that buys no more NX than `--nex-fee`. The
 buyer refunds only when cancel is `btc-confirmations` deep, and the seller can punish once cancel is `t2` deep:
 the refund window is `t2 - btc-confirmations` blocks. The buyer also refuses a
 `--btc-fee` at which cancel or refund, the spends it relies on, pays less than
 its bitcoind's conservative fee estimate for 6 blocks, or, where bitcoind has
 no estimate, as on regtest, `--min-btc-fee-rate` sat/vB. The seller refuses
-to offer such a `--btc-fee` too: cancel, which it needs to reclaim its NEX,
+to offer such a `--btc-fee` too: cancel, which it needs to reclaim its NX,
 pays it as signed and is never bumped, so leave headroom.
 
-The NEX lock and the buyer's claim from it each pay `--nex-fee`, and
-the NEX bought must exceed it. A fee one node pools may still be below what
+The NX lock and the buyer's claim from it each pay `--nex-fee`, and
+the NX bought must exceed it. A fee one node pools may still be below what
 the rest of the network relays: then no miner sees the lock, and the swap
 waits until `t1` and refunds. So the seller refuses to offer, and the buyer
 to take, a `--nex-fee` below `--min-nex-fee`, 1 by default, the default
@@ -326,13 +326,13 @@ node's mempool minimum, and not capped by `--max-fee-rate`; never at the
 wallet's own estimate, which a freshly synced node lacks, and without
 `-fallbackfee` funds nothing.
 
-A buyer punished for missing its refund can still have the NEX, as
+A buyer punished for missing its refund can still have the NX, as
 eigenwallet's cooperative redeem after punish: `resume` meets the seller
-again and asks for its key share once, and claims the NEX with it. The
+again and asks for its key share once, and claims the NX with it. The
 seller gives it once its punish is `--btc-confirmations` deep, unless the
 swap cost it more than a quarter of the BTC in fees, in which case it ends
 at once. Otherwise its `offer` or `resume` keeps running after the punish
-to give it, until the buyer has claimed, or its NEX lock never landed. The
+to give it, until the buyer has claimed, or its NX lock never landed. The
 operator may stop it sooner; `resume` answers again.
 
 `offer`, `take` and `resume` exit 0 only when the swap swapped: 3 when it

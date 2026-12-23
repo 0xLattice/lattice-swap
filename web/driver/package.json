@@ -1,7 +1,7 @@
 {
   "name": "lattice-swap-driver",
   "version": "0.1.0",
-  "description": "The buyer's side of a NEX<->BTC swap in a browser: swap-wasm's machines and an in-browser wallet over one Esplora, one Nexus public read node and a swap relay",
+  "description": "The buyer's side of an NX<->BTC swap in a browser: swap-wasm's machines and an in-browser wallet over one Esplora, one Nexus public read node and a swap relay",
   "license": "MIT",
   "private": true,
   "type": "module",

@@ -1,6 +1,6 @@
 use super::*;
 
-/// The buyer's side: has BTC, wants NEX.
+/// The buyer's side: has BTC, wants NX.
 #[derive(Clone, Serialize, Deserialize)]
 pub enum Buyer {
     AwaitSellerHello(BuyerStart),
@@ -17,7 +17,7 @@ pub enum Buyer {
     /// Has verified the seller's signatures and is sending its own; once
     /// they are out, broadcasts the funding transaction.
     SendingSignatures(BuyerLocked),
-    /// Has broadcast the funding transaction. `cid` is the NEX lock the
+    /// Has broadcast the funding transaction. `cid` is the NX lock the
     /// seller named.
     AwaitNexLock {
         locked: BuyerLocked,
@@ -28,17 +28,17 @@ pub enum Buyer {
         locked: BuyerLocked,
         redeem: EncryptedSignature,
     },
-    /// Cancels and refunds, or claims the NEX if the seller's redeem wins.
+    /// Cancels and refunds, or claims the NX if the seller's redeem wins.
     Cancelling {
         locked: BuyerLocked,
         redeem: Option<EncryptedSignature>,
     },
     ClaimingNex(Claim),
     /// The seller's punish is `btc_confirmations` deep: the BTC is its,
-    /// and the NEX, if it was locked, waits at the lock address, which only
+    /// and the NX, if it was locked, waits at the lock address, which only
     /// `s` and `b` together spend. Asks the seller for `s` and claims the
-    /// NEX with it, as eigenwallet's CLI asks its ASB to redeem the XMR
-    /// cooperatively after a punish. `seen`: the buyer saw the NEX lock
+    /// NX with it, as eigenwallet's CLI asks its ASB to redeem the XMR
+    /// cooperatively after a punish. `seen`: the buyer saw the NX lock
     /// confirmed. `again`: refused as not yet punished, once, and asked
     /// again: the seller's view of the punish may lag ours.
     AskingShare {
@@ -92,7 +92,7 @@ pub struct BuyerLocked {
 }
 
 impl Buyer {
-    /// A swap with fresh secrets, and the hello that opens it. The NEX
+    /// A swap with fresh secrets, and the hello that opens it. The NX
     /// arrives at `nex_address`.
     pub fn start(
         terms: Terms,
@@ -277,7 +277,7 @@ impl Machine for Buyer {
             }
             (ClaimingNex(claim), event) => {
                 // Claiming with `s` after a punish, the secrets are kept: a
-                // lock read empty, never seen, may yet show the NEX to a
+                // lock read empty, never seen, may yet show the NX to a
                 // later resume.
                 let punished = claim.punished.then(|| claim.setup.clone());
                 match (claim.step(event), punished) {
@@ -425,7 +425,7 @@ impl Machine for Buyer {
     }
 
     /// Until the seller can redeem: it may still need the cancel signature,
-    /// which it waits for before it locks NEX, or the redeem one. Again
+    /// which it waits for before it locks NX, or the redeem one. Again
     /// once punished, to ask for `s`.
     fn rejoin(&self) -> Option<Rejoin> {
         use Buyer::*;
@@ -566,7 +566,7 @@ impl Buyer {
         )
     }
 
-    /// The Nexus address the NEX is locked at, once the hellos are
+    /// The Nexus address the NX is locked at, once the hellos are
     /// exchanged and until the swap ends.
     pub fn lock_address(&self) -> Option<String> {
         use Buyer::*;
@@ -668,7 +668,7 @@ impl BuyerLocked {
                         return (Buyer::Done(Outcome::Refunded), vec![]);
                     }
                     (Some((Spend::Refund, depth)), _) if depth > 0 => {}
-                    // The BTC is the seller's: `s` can only give us the NEX.
+                    // The BTC is the seller's: `s` can only give us the NX.
                     _ if checked || gone => {
                         let seen = redeem.is_some();
                         let (setup, unchecked) = if checked {

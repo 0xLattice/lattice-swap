@@ -1,6 +1,6 @@
 use super::*;
 
-/// The seller's side: has NEX, wants BTC.
+/// The seller's side: has NX, wants BTC.
 #[derive(Clone, Serialize, Deserialize)]
 pub enum Seller {
     AwaitBuyerHello(SellerStart),
@@ -18,7 +18,7 @@ pub enum Seller {
         locked: SellerLocked,
         since: Option<u32>,
     },
-    /// Signs the NEX lock at the nonce a synced node shows, then submits it
+    /// Signs the NX lock at the nonce a synced node shows, then submits it
     /// until it is mined, while it can land. Once signed, the lock is the same transaction
     /// whenever it is submitted, and can land only once.
     LockingNex {
@@ -43,13 +43,13 @@ pub enum Seller {
         redeem: Transaction,
         seen: bool,
     },
-    /// No longer redeems: cancels, then claims the NEX back if the buyer
-    /// refunds, or punishes if it does not. `nex_lock` is the NEX lock, if
+    /// No longer redeems: cancels, then claims the NX back if the buyer
+    /// refunds, or punishes if it does not. `nex_lock` is the NX lock, if
     /// one was signed: it may have landed. `redeem` is the redeem, if the
     /// seller held one: once it was sent or a view has shown it, `seen`, `s`
     /// may be public, so it is broadcast while the lock is unspent or a
     /// cancel spending it is only in the mempool, and cancel beside it once
-    /// due. A refund gives `b`, and `claim` claims the NEX beside that
+    /// due. A refund gives `b`, and `claim` claims the NX beside that
     /// redeem until the refund is `btc_confirmations` deep: a shallower
     /// reorg can drop the cancel and let the redeem confirm, and a refund
     /// that never confirms leaves punish. A claim that lands ends the swap
@@ -69,7 +69,7 @@ pub enum Seller {
         claim: Claiming,
     },
     ClaimingNex(Claim),
-    /// Punish is `btc_confirmations` deep, the NEX lock, signed at our
+    /// Punish is `btc_confirmations` deep, the NX lock, signed at our
     /// `nonce`, may have landed at the lock address, which only `s` and `b`
     /// together spend, and the swap cost us at most [`MAX_LOSS_PART`] of
     /// `btc_amount`. As eigenwallet's ASB answers a cooperative redeem after
@@ -88,16 +88,16 @@ pub enum Seller {
     Done(Outcome),
 }
 
-/// The claim of the NEX back, in `Cancelling`.
+/// The claim of the NX back, in `Cancelling`.
 #[derive(Clone, Serialize, Deserialize)]
 pub enum Claiming {
     /// No refund has given `b` yet.
     None,
     Pending(Box<Claim>),
     /// The claim is `nex_confirmations` deep, or nothing was locked and
-    /// nothing can be any more: the NEX is the seller's.
+    /// nothing can be any more: the NX is the seller's.
     Landed,
-    /// The buyer spent the lock with `s`: the NEX is gone.
+    /// The buyer spent the lock with `s`: the NX is gone.
     Drained,
 }
 
@@ -121,7 +121,7 @@ pub struct SellerLocked {
 }
 
 impl Seller {
-    /// A swap with fresh secrets. `nex_address` holds the NEX to sell, and
+    /// A swap with fresh secrets. `nex_address` holds the NX to sell, and
     /// a reclaimed lock returns to it; the driver holds its key.
     pub fn new(
         terms: Terms,
@@ -160,7 +160,7 @@ impl Seller {
         }
     }
 
-    /// The Nexus address the NEX is sold from, until the swap ends. The
+    /// The Nexus address the NX is sold from, until the swap ends. The
     /// driver needs its key while [`Seller::signs_nex`].
     pub fn nex_address(&self) -> Option<&str> {
         use Seller::*;
@@ -199,7 +199,7 @@ impl Seller {
         }
     }
 
-    /// Whether the swap may still ask the driver to sign the NEX lock:
+    /// Whether the swap may still ask the driver to sign the NX lock:
     /// only until it is signed.
     pub fn signs_nex(&self) -> bool {
         use Seller::*;
@@ -231,7 +231,7 @@ impl Machine for Seller {
     fn step(self, event: Event) -> (Self, Vec<Action>) {
         use Seller::*;
         // `s` only once punish is deep: before, the buyer may still refund,
-        // and with `s` it would hold the BTC and the NEX.
+        // and with `s` it would hold the BTC and the NX.
         if matches!(event, Event::Message(Message::ShareRequest))
             && !matches!(self, Punished { .. })
         {
@@ -329,7 +329,7 @@ impl Machine for Seller {
                 } else if terms.redeem_closed(&view) {
                     locked.cancelling(None, None, false, Claiming::None, view)
                 } else if view.stale.is_some() {
-                    // The window may have closed already: no NEX is locked
+                    // The window may have closed already: no NX is locked
                     // on a view that cannot tell.
                     let since = Some(since);
                     (AwaitFunding { locked, since }, vec![])
@@ -502,10 +502,10 @@ impl Machine for Seller {
                 },
                 Event::Bitcoin(view),
             ) => locked.cancelling(nex_lock, redeem, seen, claim, view),
-            // The claim goes on beside the redeem. Once it lands the NEX is
+            // The claim goes on beside the redeem. Once it lands the NX is
             // back: the redeem is fought for no longer, or the seller could
             // end with both. Only a punish from `t2` is, against a refund
-            // that missed it. Drained, the buyer has the NEX, and the BTC is
+            // that missed it. Drained, the buyer has the NX, and the BTC is
             // fought for.
             (
                 Cancelling {
@@ -545,7 +545,7 @@ impl Machine for Seller {
                 }
             }
             // Punish is deep: the BTC is ours, and `s` can only give the
-            // buyer the NEX.
+            // buyer the NX.
             (
                 Punished {
                     locked,
@@ -794,10 +794,10 @@ impl SellerLocked {
         let terms = &setup.terms;
         let mut actions = vec![];
         // A redeem once sent or seen may have revealed `s`, and the buyer may
-        // have taken the NEX with it already: while its cancel is not in a
+        // have taken the NX with it already: while its cancel is not in a
         // block, the redeem is fought for, even against a refund in the
         // mempool, which only a buyer racing it sends. Once the claim has
-        // landed, the NEX is back: the redeem is fought for no longer.
+        // landed, the NX is back: the redeem is fought for no longer.
         let held = seen && redeem.is_some() && !matches!(claim, Claiming::Landed);
         let lock_spend = setup.spend(self.lock, &view.lock_spend);
         let cancel_spend = setup.spend(self.lock, &view.cancel_spend);
@@ -818,7 +818,7 @@ impl SellerLocked {
         // can still win, whatever the claim.
         let late = matches!(lock_spend, Some((Spend::Cancel, depth)) if depth >= u32::from(terms.t2))
             && !matches!(cancel_spend, Some((Spend::Refund, depth)) if depth > 0);
-        // With `b`, the NEX is claimed. With no redeem held `s` never left,
+        // With `b`, the NX is claimed. With no redeem held `s` never left,
         // so no one else can spend the lock: only the claim is left, unless
         // punish can still win. With one, the buyer may drain the lock, and
         // the claim goes on beside the fight for the BTC until the refund
@@ -868,7 +868,7 @@ impl SellerLocked {
                 // Our punish, the only one we sign, deep where its `t2`
                 // lets it be: the BTC is ours. It leaves a claim still
                 // pending to finish: its secrets and its signed claim are
-                // kept until the NEX is back or gone.
+                // kept until the NX is back or gone.
                 Some((Spend::Punish, depth))
                     if depth >= terms.btc_confirmations
                         && !unweighed
@@ -884,7 +884,7 @@ impl SellerLocked {
                             claim.punished = true;
                             (Seller::ClaimingNex(*claim), vec![])
                         }
-                        // The NEX may wait at the lock address: the buyer may
+                        // The NX may wait at the lock address: the buyer may
                         // ask for `s`, which we give unless the swap cost us
                         // too much.
                         Claiming::None => match nex_lock {

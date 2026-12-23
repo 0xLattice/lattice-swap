@@ -10,9 +10,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::{btc_fee_at, Terms};
 
-/// The Nexus base units a price is quoted for: one NEX as shown, as
-/// eigenwallet quotes a price for one whole XMR, not one piconero.
-pub const BASE_UNITS_PER_NEX: u64 = 1_000_000;
+/// The NX a price is quoted for. One NX is the smallest unit Nexus has, so a
+/// price is for a million, as eigenwallet's is for one whole XMR, not one
+/// piconero.
+pub const NX_PER_PRICE: u64 = 1_000_000;
 
 /// The seller's price and the BTC it takes at it, as eigenwallet's ASB
 /// quotes one (`BidQuote { price, min_quantity, max_quantity }`,
@@ -21,8 +22,8 @@ pub const BASE_UNITS_PER_NEX: u64 = 1_000_000;
 /// takes the offer.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Quote {
-    /// Satoshis a NEX, [`BASE_UNITS_PER_NEX`] base units, as `BidQuote::price` is the BTC
-    /// one XMR costs.
+    /// Satoshis for [`NX_PER_PRICE`] NX, as `BidQuote::price` is the BTC one
+    /// XMR costs.
     pub price: u64,
     /// The least BTC the seller takes, in satoshis.
     pub min_btc_amount: u64,
@@ -31,16 +32,16 @@ pub struct Quote {
 }
 
 impl Quote {
-    /// The Nexus base units `btc_amount` satoshis buy at the price,
-    /// `floor(btc_amount * BASE_UNITS_PER_NEX / price)`, as eigenwallet's
+    /// The NX `btc_amount` satoshis buy at the price,
+    /// `floor(btc_amount * NX_PER_PRICE / price)`, as eigenwallet's
     /// `Rate::quote` truncates its XMR amount (swap-feed/src/rate.rs,
     /// `Decimal::to_u64`): what is left of `btc_amount`, at most
-    /// `ceil(price / BASE_UNITS_PER_NEX) - 1` satoshis, buys nothing. In
+    /// `ceil(price / NX_PER_PRICE) - 1` satoshis, buys nothing. In
     /// u128, so the product cannot overflow; a result beyond u64 is
     /// u64::MAX, and 0 at a price of 0, which no terms that work take. It
     /// never falls as `btc_amount` grows.
     pub fn nex_amount(&self, btc_amount: u64) -> u64 {
-        let units = u128::from(btc_amount) * u128::from(BASE_UNITS_PER_NEX);
+        let units = u128::from(btc_amount) * u128::from(NX_PER_PRICE);
         units
             .checked_div(u128::from(self.price))
             .map_or(0, |units| u64::try_from(units).unwrap_or(u64::MAX))
@@ -65,7 +66,7 @@ pub struct Template {
 }
 
 impl Template {
-    /// The terms of a swap of `btc_amount` satoshis: these, at the NEX
+    /// The terms of a swap of `btc_amount` satoshis: these, at the NX
     /// `quote`'s price gives for them.
     pub fn terms(&self, quote: &Quote, btc_amount: u64) -> Terms {
         Terms {
@@ -213,7 +214,7 @@ impl Offer {
     }
 
     /// The terms of a swap of `btc_amount` satoshis: the template, at the
-    /// NEX the quote's price gives for them.
+    /// NX the quote's price gives for them.
     pub fn terms(&self, btc_amount: u64) -> Terms {
         self.template.terms(&self.quote, btc_amount)
     }
@@ -248,7 +249,7 @@ impl Offer {
 
     /// The terms in the seller's `answer` to the request `policy` makes,
     /// if they are exactly the ones asked for: the template at the
-    /// policy's amount and the NEX the signed price gives for it. Then
+    /// policy's amount and the NX the signed price gives for it. Then
     /// both sides run on the same terms, as each checks them.
     pub fn check_answer(&self, policy: &Policy, answer: &Answer) -> Result<Terms, String> {
         let terms = match answer {
@@ -258,7 +259,7 @@ impl Offer {
         if policy.price != self.quote.price || *terms != self.terms(policy.btc_amount) {
             return Err(format!(
                 "refused: the seller's terms are not the ones asked for: {} sat for {} base \
-                 units at {} sat a NEX",
+                 units at {} sat a million NX",
                 policy.btc_amount,
                 self.quote.nex_amount(policy.btc_amount),
                 self.quote.price
@@ -272,7 +273,7 @@ impl Offer {
     pub fn describe(&self) -> String {
         let (q, t) = (&self.quote, &self.template);
         format!(
-            "{} sat a NEX, {} to {} sat, on {}: fees {} sat and {} base units, t1 {}, t2 {}, \
+            "{} sat a million NX, {} to {} sat, on {}: fees {} sat and {} base units, t1 {}, t2 {}, \
              {} Bitcoin and {} Nexus confirmations, margin {}; {}",
             q.price,
             q.min_btc_amount,
@@ -321,7 +322,7 @@ pub enum Declined {
 impl std::fmt::Display for Declined {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Declined::PriceChanged { price } => write!(f, "the price is {price} sat a NEX"),
+            Declined::PriceChanged { price } => write!(f, "the price is {price} sat a million NX"),
             Declined::AmountBelowMinimum { min } => write!(f, "the least it takes is {min} sat"),
             Declined::AmountAboveMaximum { max } => write!(f, "the most it takes is {max} sat"),
         }
@@ -341,8 +342,7 @@ pub struct Policy {
     /// The BTC to pay, in satoshis: what the buyer asks the seller for, in
     /// the offer's range.
     pub btc_amount: u64,
-    /// The price agreed to, in satoshis a NEX of [`BASE_UNITS_PER_NEX`]
-    /// base units.
+    /// The price agreed to, in satoshis for [`NX_PER_PRICE`] NX.
     pub price: u64,
     #[serde(flatten)]
     pub bounds: Bounds,
@@ -356,9 +356,9 @@ pub struct Policy {
 pub struct Bounds {
     /// The most each Bitcoin swap transaction may pay, in satoshis.
     pub max_btc_fee: u64,
-    /// The most the NEX lock and the claim from it may pay.
+    /// The most the NX lock and the claim from it may pay.
     pub max_nex_fee: u64,
-    /// The least the NEX lock and the claim from it may pay, and the Nexus
+    /// The least the NX lock and the claim from it may pay, and the Nexus
     /// node's minRelayFee if higher: a fee one node pools may still be
     /// below what the network relays.
     pub min_nex_fee: u64,
@@ -380,11 +380,11 @@ pub struct Bounds {
     /// when there is no fee estimate, as on regtest. Otherwise the estimate
     /// for 6 blocks is the floor.
     pub min_btc_fee_rate: Option<u64>,
-    /// The fewest Nexus confirmations of the NEX lock this buyer accepts.
+    /// The fewest Nexus confirmations of the NX lock this buyer accepts.
     pub min_nex_confirmations: u64,
     /// The fewest Bitcoin blocks of slack before a timelock.
     pub min_margin: u16,
-    /// Takes an offer of mainnet NEX for BTC on another network than
+    /// Takes an offer of mainnet NX for BTC on another network than
     /// Bitcoin's: see [`check_networks`]. Only to test with tiny amounts.
     pub test_btc_for_mainnet_nex: bool,
 }
@@ -427,15 +427,15 @@ pub fn btc_fee_floor(estimate: Option<u64>, min_btc_fee_rate: Option<u64>) -> Re
 
 /// The least `nex_fee` a party runs: `least`, or its Nexus node's relay
 /// floor if higher. A node's floor alone is not the network's: one that
-/// pools a fee its peers do not relay leaves the NEX lock, or the claim,
+/// pools a fee its peers do not relay leaves the NX lock, or the claim,
 /// unmined.
 pub fn nex_fee_floor(least: u64, min_relay_fee: u64) -> u64 {
     least.max(min_relay_fee)
 }
 
-/// Refuses a swap of mainnet NEX, the Nexus of
+/// Refuses a swap of mainnet NX, the Nexus of
 /// [`swap_nexus_tx::MAINNET_GENESIS`], for BTC on another network than
-/// Bitcoin's, whose coins are worth nothing: real NEX for test coins.
+/// Bitcoin's, whose coins are worth nothing: real NX for test coins.
 /// `test_btc_for_mainnet_nex` lets it, to test with tiny amounts. Both the
 /// seller's `offer` and the buyer's [`check_offer`] ask it.
 pub fn check_networks(
@@ -448,7 +448,7 @@ pub fn check_networks(
         && !test_btc_for_mainnet_nex
     {
         return Err(format!(
-            "refused: mainnet NEX for {network} BTC, which is worth nothing: trade it for \
+            "refused: mainnet NX for {network} BTC, which is worth nothing: trade it for \
              Bitcoin's, or opt in with test_btc_for_mainnet_nex \
              (--test-btc-for-mainnet-nex) to test with tiny amounts"
         ));
@@ -460,7 +460,7 @@ pub fn check_networks(
 /// holds the amount it asks for, terms at that amount that work, on its
 /// Bitcoin network and its Nexus, a Bitcoin fee of at least
 /// `btc_fee_floor`, a Nexus fee of at least `nex_fee_floor`, and every
-/// other term within its bounds; never mainnet NEX for BTC on another
+/// other term within its bounds; never mainnet NX for BTC on another
 /// network than Bitcoin's, unless the bounds opt in: see [`check_networks`].
 pub fn check_offer(
     offer: &Offer,
@@ -490,7 +490,7 @@ pub fn check_offer(
     )?;
     if quote.price != policy.price {
         return refused(format!(
-            "asks {} sat a NEX, not {}",
+            "asks {} sat a million NX, not {}",
             quote.price, policy.price
         ));
     }
@@ -516,13 +516,13 @@ pub fn check_offer(
     }
     if terms.nex_fee > policy.bounds.max_nex_fee {
         return refused(format!(
-            "pays {} NEX a Nexus transaction, above {}",
+            "pays {} NX a Nexus transaction, above {}",
             terms.nex_fee, policy.bounds.max_nex_fee
         ));
     }
     if terms.nex_fee < nex_fee_floor {
         return refused(format!(
-            "pays {} NEX a Nexus transaction, below {nex_fee_floor}, --min-nex-fee or its \
+            "pays {} NX a Nexus transaction, below {nex_fee_floor}, --min-nex-fee or its \
              node's minRelayFee",
             terms.nex_fee
         ));

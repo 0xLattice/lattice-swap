@@ -1,11 +1,11 @@
-//! Key setup for a NEX<->BTC swap.
+//! Key setup for an NX<->BTC swap.
 //!
 //! Each party picks one secret key share below 2^252. On Nexus it is an
 //! Ed25519 scalar, half of the lock key; on Bitcoin the same integer is a
 //! secp256k1 scalar, the adaptor secret that a claim on Bitcoin reveals.
 //! Before either side locks anything, each proves to the other that its two
 //! public points share one secret it knows. Without that proof a party
-//! could publish a Bitcoin adaptor point that does not open the NEX, or a
+//! could publish a Bitcoin adaptor point that does not open the NX, or a
 //! Nexus point chosen to cancel the other's share.
 //!
 //! The two curves write scalars in opposite byte orders: Ed25519
