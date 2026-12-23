@@ -1,4 +1,4 @@
-//! Bitcoin side of a NEX<->BTC atomic swap.
+//! Bitcoin side of an NX<->BTC atomic swap.
 //!
 //! The buyer locks BTC in a Taproot output that only the seller's key `A` and
 //! the buyer's key `B` can spend together. From there one of four
@@ -6,12 +6,12 @@
 //!
 //! - `Redeem` pays the seller. The buyer's signature on it is an adaptor
 //!   signature encrypted to the seller's Nexus share point `S`, so publishing
-//!   it reveals `s`, which the buyer needs to claim the NEX.
+//!   it reveals `s`, which the buyer needs to claim the NX.
 //! - `Cancel` moves the BTC to the cancel output once `t1` blocks have passed
 //!   since the lock confirmed. Both parties sign it during setup.
 //! - `Refund` returns the BTC from the cancel output to the buyer. The seller's
 //!   signature on it is encrypted to the buyer's share point `T_b`, so the
-//!   refund reveals `b`, which lets the seller take back the NEX.
+//!   refund reveals `b`, which lets the seller take back the NX.
 //! - `Punish` pays the cancel output to the seller alone after another `t2`
 //!   blocks, if the buyer never refunds.
 //!

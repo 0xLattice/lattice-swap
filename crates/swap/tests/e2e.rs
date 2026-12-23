@@ -301,7 +301,7 @@ struct World {
     /// The most the seller's driver bumps to: `NO_BUMP` unless a test needs
     /// a bump.
     seller_max_fee_rate: FeeRate,
-    /// How much less NEX than `nex_amount` the seller locks: a seller that
+    /// How much less NX than `nex_amount` the seller locks: a seller that
     /// agreed to less than the buyer, or cheats.
     short_lock: u64,
 }
@@ -743,7 +743,7 @@ fn happy_path() {
 #[test]
 #[ignore = "needs Docker and NEXUS_NODE_IMAGE"]
 fn seller_never_locks_nex() {
-    // The seller holds no NEX: its node refuses the lock every time.
+    // The seller holds no NX: its node refuses the lock every time.
     let world = World::new(0);
     let (seller, buyer, lock) = start(&world, |_| false);
     world.drive(Pace::Steady, true, || finished(&buyer));
@@ -792,7 +792,7 @@ fn buyer_never_sends_redeem_signature() {
     world.drive(Pace::Steady, false, || finished(&buyer));
     assert_eq!(outcome(buyer).0, Some(Outcome::Refunded));
     // Nexus moves again; the seller, which learned `b` from the refund,
-    // claims its NEX back.
+    // claims its NX back.
     world.drive(Pace::OnDemand, true, || finished(&seller));
     assert_eq!(outcome(seller).0, Some(Outcome::Refunded));
 
@@ -839,7 +839,7 @@ fn buyer_offline_after_the_lock_is_punished() {
         n.balance(&world.seller_nex.nex_address()),
         2 * REWARD - NEX_AMOUNT - fee
     );
-    // Nobody learned the other's share: the NEX stays until the seller
+    // Nobody learned the other's share: the NX stays until the seller
     // gives `s`.
     assert_eq!(n.balance(&lock_address(&lock)), NEX_AMOUNT);
     assert_eq!(btc_balance(&world.seller_wallet), BTC_AMOUNT - BTC_FEE * 2);
@@ -920,7 +920,7 @@ fn a_refund_reorged_out_past_t2_loses_to_the_punish() {
         (!world.pooled(refund)).then_some(())
     });
     // The buyer's refund cannot take the output back, and with no seller to
-    // ask for `s`, it ends punished; the seller claims the NEX back with
+    // ask for `s`, it ends punished; the seller claims the NX back with
     // `b` beside the punish.
     world.drive(Pace::Steady, true, || finished(&seller) && finished(&buyer));
     assert_eq!(outcome(seller).0, Some(Outcome::Punished));
@@ -1024,7 +1024,7 @@ fn cancel_pending_after_the_redeem_dropped(
         |state| matches!(state, Seller::Redeeming { seen: true, .. }),
         |state| matches!(state, Buyer::AwaitRedeem { .. }),
     );
-    // Bitcoin stands still once the NEX lock is submitted, so no block
+    // Bitcoin stands still once the NX lock is submitted, so no block
     // takes the redeem; only Nexus moves.
     world.drive(Pace::OnDemand, false, || world.nexus.pending() > 0);
     wait_for("the redeem", || {
@@ -1093,7 +1093,7 @@ fn a_cancel_mined_before_the_redeem_returns_refunds_both() {
     let (buyer, lock, redeem) = cancel_pending_after_the_redeem_dropped(&world);
     // The cancel is mined before the seller is back: its redeem can no
     // longer land, the buyer refunds, and the seller, which learns `b`
-    // from the refund, claims its NEX back.
+    // from the refund, claims its NX back.
     world.mine_btc(1);
     let seller = resume_seller(&world);
     world.drive(Pace::OnDemand, true, || {
@@ -1146,7 +1146,7 @@ fn a_short_nex_lock_is_never_redeemed() {
         !signed.load(Ordering::SeqCst),
         "the redeem was never signed"
     );
-    // The seller, which learned `b` from the refund, claims its NEX back.
+    // The seller, which learned `b` from the refund, claims its NX back.
     world.drive(Pace::OnDemand, true, || finished(&seller));
     assert_eq!(outcome(seller).0, Some(Outcome::Refunded));
 
@@ -1206,7 +1206,7 @@ fn a_redeem_below_the_mempool_minimum_is_bumped_into_a_block() {
 fn a_swap_completes_across_a_nexus_node_restart() {
     let mut world = World::new(2);
     let (seller, buyer, lock) = start(&world, |_| false);
-    // Restarted once the NEX lock is in, before the buyer claims it.
+    // Restarted once the NX lock is in, before the buyer claims it.
     world.drive(Pace::OnDemand, true, || {
         let address = lock.lock().unwrap().clone();
         address.is_some_and(|address| world.nexus.balance(&address) == NEX_AMOUNT)

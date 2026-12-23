@@ -296,7 +296,7 @@ fn locked(seller: String, buyer: Value) -> (Value, Value, bitcoin::Transaction) 
 }
 
 /// Once the lock is agreed, both sides watch its output and look up the
-/// same spends; the buyer, told the NEX lock, watches it on Nexus.
+/// same spends; the buyer, told the NX lock, watches it on Nexus.
 #[test]
 fn a_watch_names_what_to_observe() {
     let (seller, buyer) = hellos();
@@ -488,7 +488,7 @@ fn an_offer_is_judged_by_the_clis_policy() {
     other["price"] = json!(1_999_999);
     assert!(check(other, json!(1_000))
         .unwrap()
-        .contains("asks 2000000 sat a NEX, not 1999999"));
+        .contains("asks 2000000 sat a million NX, not 1999999"));
     let mut other = policy.clone();
     other["btc_amount"] = json!(1_000_001);
     assert!(check(other, json!(1_000))
@@ -506,7 +506,7 @@ fn an_offer_is_judged_by_the_clis_policy() {
     assert_eq!(check(floored, Value::Null), None);
 }
 
-/// The browser refuses mainnet NEX for BTC on another network than
+/// The browser refuses mainnet NX for BTC on another network than
 /// Bitcoin's, unless its policy opts in with `test_btc_for_mainnet_nex`.
 #[test]
 fn mainnet_nex_for_test_btc_is_refused_unless_the_policy_opts_in() {
@@ -544,7 +544,7 @@ fn mainnet_nex_for_test_btc_is_refused_unless_the_policy_opts_in() {
     for refused in [check(None), check(Some(false))] {
         let refused = refused.unwrap();
         assert!(
-            refused.starts_with("refused: mainnet NEX for signet BTC"),
+            refused.starts_with("refused: mainnet NX for signet BTC"),
             "{refused}"
         );
     }

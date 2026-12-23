@@ -290,7 +290,7 @@ export const POLICY = {
  * anything else, it says nothing more. A session opened at a rendezvous
  * reaches it only at its own (`sellerRejoin`), and is first sent its last
  * message again. `step(event)` feeds its machine what its chains show,
- * signing its NEX lock with its own key: what it sends goes into the
+ * signing its NX lock with its own key: what it sends goes into the
  * session open, if one is, and is lost otherwise. `state()` is its
  * state. */
 export function seller(offer, answer = (_request, terms) => ({ Terms: terms })) {

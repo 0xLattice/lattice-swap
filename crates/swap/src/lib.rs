@@ -1,6 +1,6 @@
-//! A NEX<->BTC swap end to end.
+//! An NX<->BTC swap end to end.
 //!
-//! The seller has NEX and wants BTC; the buyer has BTC and wants NEX. Each
+//! The seller has NX and wants BTC; the buyer has BTC and wants NX. Each
 //! side runs a [`Seller`] or [`Buyer`]: a state machine that takes an
 //! [`Event`] (a message, what the chains show, a timeout) and returns the
 //! next state and the [`Action`]s to take. The machines do no I/O. A
@@ -21,17 +21,17 @@
 //!    then B broadcasts the funding transaction.
 //! 4. Once the lock is `btc_confirmations` deep, S transfers `nex_amount`
 //!    to the lock address and, once that is mined, sends `NexLocked`.
-//! 5. B checks the NEX lock on its own node, then sends `RedeemSignature`,
+//! 5. B checks the NX lock on its own node, then sends `RedeemSignature`,
 //!    its redeem adaptor signature.
-//! 6. S redeems the BTC, which reveals `s`; B claims the NEX.
+//! 6. S redeems the BTC, which reveals `s`; B claims the NX.
 //!
 //! If S never redeems, B cancels after `t1` and refunds, which reveals
-//! `b`, and S claims its NEX back. If B never refunds, S punishes after
+//! `b`, and S claims its NX back. If B never refunds, S punishes after
 //! `t2` and keeps the BTC; then, as eigenwallet's ASB redeems the XMR
 //! cooperatively after a punish, B -> S `ShareRequest` and S -> B
-//! `ShareAnswer`, `s`, for B to claim the NEX: see [`Seller::Punished`].
+//! `ShareAnswer`, `s`, for B to claim the NX: see [`Seller::Punished`].
 //!
-//! A seller that signed a NEX lock at nonce `n` and then learned `b` keeps
+//! A seller that signed an NX lock at nonce `n` and then learned `b` keeps
 //! the shares and waits in `ClaimingNex` while the lock address holds less
 //! than `nex_amount`:
 //! the lock can still land until the seller's nonce passes `n`. If its node
@@ -110,7 +110,7 @@ pub struct Terms {
     #[serde(with = "bitcoin::amount::serde::as_sat")]
     pub btc_fee: Amount,
     pub nex_amount: u64,
-    /// Paid by the NEX lock and by the claim from it.
+    /// Paid by the NX lock and by the claim from it.
     pub nex_fee: u64,
     /// Blocks after the lock confirms before cancel is valid. A short `t1`
     /// favours the buyer.
@@ -126,7 +126,7 @@ pub struct Terms {
     /// At least 2: a block can land between the view the seller judges the
     /// window on and its broadcast.
     pub margin: u16,
-    /// The CID of the genesis block of the Nexus the NEX is on. The machines
+    /// The CID of the genesis block of the Nexus the NX is on. The machines
     /// never read it: the driver's caller checks its node follows that chain.
     pub nexus_genesis: String,
 }
@@ -179,7 +179,7 @@ impl Terms {
     }
 
     /// The least `t1` that works: the BTC lock `btc_confirmations` deep,
-    /// then the NEX lock mined and `nex_confirmations` deep, at about six
+    /// then the NX lock mined and `nex_confirmations` deep, at about six
     /// Bitcoin blocks a Nexus block, still `margin` blocks before cancel.
     pub fn t1_floor(&self) -> u64 {
         let nexus =
@@ -293,7 +293,7 @@ pub enum Message {
     BuyerSignatures {
         cancel: Signature,
     },
-    /// The CID of the transaction that funded the NEX lock.
+    /// The CID of the transaction that funded the NX lock.
     NexLocked {
         cid: String,
     },
@@ -303,7 +303,7 @@ pub enum Message {
     /// B -> S, once punished: asks for `s`, as eigenwallet's CLI asks its
     /// ASB in `cooperative_xmr_redeem_after_punish`.
     ShareRequest,
-    /// S -> B: `s`, with which the buyer claims the NEX; or why not.
+    /// S -> B: `s`, with which the buyer claims the NX; or why not.
     ShareAnswer(ShareAnswer),
 }
 
@@ -327,7 +327,7 @@ pub enum ShareRefusal {
 /// cost it at most `btc_amount / MAX_LOSS_PART` of the BTC, as eigenwallet's
 /// ASB refuses a cooperative redeem once it lost more than a quarter of the
 /// swap amount (`check_max_loss_under_tolerance(4)`): one who drove its fees
-/// up, then had the NEX all the same, would grief it for free. Past that it
+/// up, then had the NX all the same, would grief it for free. Past that it
 /// ends `Punished` at once, and no one answers.
 pub const MAX_LOSS_PART: u64 = 4;
 
@@ -408,7 +408,7 @@ pub struct BitcoinView {
     /// deep things are, which only delays a timelocked spend, and a fork
     /// fed to it takes full-difficulty blocks to deepen; but either can
     /// show the redeem window open after it closed: on it the seller starts
-    /// no redeem and locks no NEX.
+    /// no redeem and locks no NX.
     pub stale: Option<String>,
     /// What spends the seller's punish's payout, output 0, once the punish
     /// is in a block: the child that bumped it, if one did, which the
@@ -454,9 +454,9 @@ pub struct NexusView {
 pub enum Outcome {
     /// Stopped before anything was at stake.
     Aborted(Refusal),
-    /// The buyer has the NEX; the seller has the BTC.
+    /// The buyer has the NX; the seller has the BTC.
     Swapped,
-    /// The buyer has its BTC back; the seller its NEX, if it locked any.
+    /// The buyer has its BTC back; the seller its NX, if it locked any.
     Refunded,
     /// The seller took the BTC through punish.
     Punished,
@@ -553,7 +553,7 @@ pub struct Setup {
     redeem_payout: ScriptBuf,
     refund_payout: ScriptBuf,
     punish_payout: ScriptBuf,
-    /// This party's Nexus address: where the seller's NEX comes from and
+    /// This party's Nexus address: where the seller's NX comes from and
     /// returns to, or where the buyer's arrives.
     nex_address: String,
 }
@@ -735,7 +735,7 @@ fn lock_output(swap: &Swap, funding: &Transaction) -> Option<OutPoint> {
     .then(|| OutPoint::new(funding.compute_txid(), vout))
 }
 
-/// Whether the NEX lock can be trusted: the transaction the seller named
+/// Whether the NX lock can be trusted: the transaction the seller named
 /// is on Nexus, credits the lock address at least `nex_amount` across all
 /// its account actions, and is deep enough; the lock address holds at least
 /// `nex_amount` and has never signed; and the node is synced.
@@ -758,7 +758,7 @@ fn nex_lock_holds(terms: &Terms, lock_address: &str, view: &NexusView) -> bool {
         && synced(&view.health)
 }
 
-/// Whether a NEX lock signed at `nonce` cannot land on `view`: the seller's
+/// Whether an NX lock signed at `nonce` cannot land on `view`: the seller's
 /// nonce moved past it, and the lock address is short of `nex_amount`, so
 /// it did not credit it. A reorg that takes back what moved the nonce can
 /// undo this.
@@ -799,7 +799,7 @@ fn synced(health: &Health) -> bool {
     health.phase == "active" && health.best_header_height == Some(health.height)
 }
 
-/// What the claimer knows of the NEX lock, which decides whether an empty
+/// What the claimer knows of the NX lock, which decides whether an empty
 /// lock address is final.
 #[derive(Clone, Copy, Serialize, Deserialize)]
 enum Lock {
@@ -935,7 +935,7 @@ impl Claim {
         }
     }
 
-    /// The claim's depth once the NEX is this party's: the claim is in a
+    /// The claim's depth once the NX is this party's: the claim is in a
     /// block, and the lock under it was `nex_confirmations` deep before
     /// (`Lock::Seen`), so no shallow reorg takes the lock away with it.
     /// Only the two shares together spend the lock, so a reorg that drops

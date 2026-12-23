@@ -522,10 +522,10 @@ pub mod parse {
     pub enum NodeRefusal {
         /// Its `/api/chain/info` is not a root chain's: what is wrong.
         Malformed(String),
-        /// It follows the Nexus of `genesis`, not of `expected`, where a
-        /// NEX lock is worthless.
+        /// It follows the Nexus of `genesis`, not of `expected`, where an
+        /// NX lock is worthless.
         OtherNexus { genesis: String, expected: String },
-        /// It keeps no state of past blocks, so every NEX lock would look
+        /// It keeps no state of past blocks, so every NX lock would look
         /// unmined and every claim drained.
         NoPastState,
     }

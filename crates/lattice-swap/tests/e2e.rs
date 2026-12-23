@@ -49,7 +49,7 @@ const BTC_FEE: Amount = Amount::from_sat(1_000);
 /// regtest's missing estimate and as the cap: nothing is bumped, and each
 /// costs exactly `BTC_FEE`, but redeem, which pays two.
 const NO_BUMP: [&str; 4] = ["--fallback-fee-rate", "1", "--max-fee-rate", "1"];
-/// The seller's quote: satoshis a NEX of 10^6 base units, and the range it
+/// The seller's quote: satoshis for 10^6 NX, and the range it
 /// takes, which `BTC_AMOUNT` is inside of and below the top of. A sat
 /// below 50 a base unit: `BTC_AMOUNT` buys 1000000.02 base units, so 1 sat
 /// of it buys nothing.
@@ -665,7 +665,7 @@ impl World {
     /// round. Once its redeem is signed, Nexus is mined only to take the
     /// claim in, then one block for each claim depth the status has shown
     /// `received`, so it shows every one: those depths, in order. Nothing
-    /// keeps the buyer open once it has received the NEX.
+    /// keeps the buyer open once it has received the NX.
     fn drive_through_received(
         &self,
         status: impl Fn() -> Value,
@@ -766,14 +766,14 @@ fn happy_path_through_the_binary() {
     }
 }
 
-/// Both parties killed once the NEX is locked, before the buyer signs the
-/// redeem: `resume` refunds the buyer, then claims the seller's NEX back.
+/// Both parties killed once the NX is locked, before the buyer signs the
+/// redeem: `resume` refunds the buyer, then claims the seller's NX back.
 #[test]
 #[ignore = "needs Docker and NEXUS_NODE_IMAGE"]
 fn killed_before_the_redeem_both_resume_to_a_refund() {
     let world = World::new();
     // Two Nexus confirmations, with Nexus mined only while its pool holds
-    // something: the NEX lock lands and stays one deep, so the buyer never
+    // something: the NX lock lands and stays one deep, so the buyer never
     // signs the redeem, and the seller never redeems.
     let (mut seller, mut buyer, swap_id, seller_out) = world.start(24, 2);
     world.drive(
@@ -792,7 +792,7 @@ fn killed_before_the_redeem_both_resume_to_a_refund() {
     assert_eq!(status.code(), Some(3), "{status}");
     assert_eq!(stdout(&mut buyer.0), "outcome: Refunded\n");
 
-    // The seller learns `b` from the refund and claims its NEX back.
+    // The seller learns `b` from the refund and claims its NX back.
     let mut seller = world.resume("seller", &swap_id);
     let status = world.finish(&mut seller, true, true);
     assert_eq!(status.code(), Some(3), "{status}");
@@ -816,14 +816,14 @@ fn killed_before_the_redeem_both_resume_to_a_refund() {
 
 /// The buyer gone before it signed the redeem, and past `t2`: the seller
 /// cancels, punishes, and stays. The buyer's `resume` finds itself punished,
-/// meets the seller again, is given `s` and claims the NEX with it, as
+/// meets the seller again, is given `s` and claims the NX with it, as
 /// eigenwallet's CLI redeems cooperatively after a punish; the seller ends
 /// once the lock address has signed.
 #[test]
 #[ignore = "needs Docker and NEXUS_NODE_IMAGE"]
 fn a_punished_buyer_resumes_and_is_given_the_nex() {
     let world = World::new();
-    // As in `killed_before_the_redeem_both_resume_to_a_refund`: the NEX
+    // As in `killed_before_the_redeem_both_resume_to_a_refund`: the NX
     // lock stays one deep of two, so the buyer never signs the redeem.
     let (mut seller, mut buyer, swap_id, seller_out) = world.start(24, 2);
     world.drive(
@@ -879,7 +879,7 @@ fn a_punished_buyer_resumes_and_is_given_the_nex() {
     assert_eq!(btc_balance(&seller_wallet), BTC_AMOUNT - BTC_FEE * 2);
 }
 
-/// The buyer killed once it has seen the redeem and is claiming the NEX:
+/// The buyer killed once it has seen the redeem and is claiming the NX:
 /// `resume` carries on from that claim to the swap.
 #[test]
 #[ignore = "needs Docker and NEXUS_NODE_IMAGE"]
@@ -945,7 +945,7 @@ fn happy_path_through_a_relay() {
 }
 
 /// The buyer killed once its BTC lock is in a block, before the seller's
-/// NEX lock lands: the CID the seller sends goes nowhere. `resume` meets the
+/// NX lock lands: the CID the seller sends goes nowhere. `resume` meets the
 /// seller again at the relay, gets the CID, and the swap completes.
 #[test]
 #[ignore = "needs Docker and NEXUS_NODE_IMAGE"]
@@ -953,7 +953,7 @@ fn a_buyer_killed_after_the_lock_rejoins_through_the_relay_to_the_swap() {
     let world = World::new();
     let (url, _relay) = relay();
     let (mut seller, mut buyer, swap_id, seller_out) = world.start_on(20, 1, Some(&url));
-    // No Nexus block until the buyer is gone: the NEX lock waits in the pool.
+    // No Nexus block until the buyer is gone: the NX lock waits in the pool.
     world.drive(
         false,
         || false,
@@ -987,7 +987,7 @@ fn a_buyer_killed_after_the_lock_rejoins_through_the_relay_to_the_swap() {
 }
 
 /// The seller, listening on TCP, killed once the buyer's BTC lock is in a
-/// block, before its NEX lock lands. `resume` reads its session file,
+/// block, before its NX lock lands. `resume` reads its session file,
 /// listens again where it did, and takes the buyer back, which dials it
 /// again under its rejoin key; the CID reaches the buyer and the swap
 /// completes.
@@ -996,7 +996,7 @@ fn a_buyer_killed_after_the_lock_rejoins_through_the_relay_to_the_swap() {
 fn a_seller_killed_after_the_lock_resumes_and_the_buyer_rejoins_over_tcp() {
     let world = World::new();
     let (mut seller, mut buyer, swap_id, seller_out) = world.start_on(20, 1, None);
-    // No Nexus block until the seller is gone: the NEX lock waits in the
+    // No Nexus block until the seller is gone: the NX lock waits in the
     // pool.
     world.drive(
         false,
@@ -1181,7 +1181,7 @@ fn the_browser_swaps_through_a_relay() {
     assert!(relay.board.offers().is_empty());
 }
 
-/// The seller goes once the NEX is locked: the browser cancels at t1 and
+/// The seller goes once the NX is locked: the browser cancels at t1 and
 /// refunds to its wallet.
 #[test]
 #[ignore = "needs Docker, NEXUS_NODE_IMAGE and web/driver built"]
@@ -1209,7 +1209,7 @@ fn the_browser_refunds_to_its_wallet_when_the_seller_goes() {
 }
 
 /// The browser's page closed once its BTC lock is in a block, before the
-/// seller's NEX lock lands, and opened again from its recovery file: it
+/// seller's NX lock lands, and opened again from its recovery file: it
 /// meets the seller again at the relay, gets the CID it missed, and swaps.
 #[test]
 #[ignore = "needs Docker, NEXUS_NODE_IMAGE and web/driver built"]
@@ -1254,7 +1254,7 @@ fn the_browser_reloaded_after_the_lock_rejoins_to_the_swap() {
     );
 }
 
-/// The browser killed once it has seen the redeem and is claiming the NEX:
+/// The browser killed once it has seen the redeem and is claiming the NX:
 /// a fresh store restored from its recovery file carries on to the swap.
 #[test]
 #[ignore = "needs Docker, NEXUS_NODE_IMAGE and web/driver built"]
@@ -1434,7 +1434,7 @@ fn the_native_buyer_swaps_through_a_relay() {
 }
 
 /// The native buyer closed once its BTC lock is in a block, before the
-/// seller's NEX lock lands: opened again, as an app at launch, it finds the
+/// seller's NX lock lands: opened again, as an app at launch, it finds the
 /// swap that runs, meets the seller again at the relay, gets the CID it
 /// missed, and swaps.
 #[test]
@@ -1469,7 +1469,7 @@ fn the_native_buyer_closed_after_the_lock_resumes_at_launch() {
     );
 }
 
-/// The seller goes once the NEX is locked: the native buyer cancels at t1
+/// The seller goes once the NX is locked: the native buyer cancels at t1
 /// and refunds to its wallet.
 #[test]
 #[ignore = "needs Docker and NEXUS_NODE_IMAGE"]
@@ -1577,13 +1577,13 @@ fn the_native_recovery_file_restores_in_the_browser() {
 /// As `a_punished_buyer_resumes_and_is_given_the_nex`, the browser's
 /// buyer: its page closed before it signed the redeem, and opened again
 /// from its recovery file past `t2`, it finds itself punished, meets the
-/// seller again at the relay, is given `s` and claims the NEX with it.
+/// seller again at the relay, is given `s` and claims the NX with it.
 #[test]
 #[ignore = "needs Docker, NEXUS_NODE_IMAGE and web/driver built"]
 fn a_punished_browser_restores_and_is_given_the_nex() {
     let world = World::new();
     let (url, _relay) = relay();
-    // The NEX lock stays one deep of two: the browser never signs the
+    // The NX lock stays one deep of two: the browser never signs the
     // redeem.
     let (mut seller, offer, swap_id, seller_out) = world.offer_on(24, 2, Some(&url));
     let config = world.browser_config(&offer, 24);
@@ -1628,13 +1628,13 @@ fn a_punished_browser_restores_and_is_given_the_nex() {
 /// As `a_punished_buyer_resumes_and_is_given_the_nex`, the native buyer:
 /// closed before it signed the redeem, and opened again past `t2`, it finds
 /// itself punished, meets the seller again at the relay, is given `s` and
-/// claims the NEX with it.
+/// claims the NX with it.
 #[test]
 #[ignore = "needs Docker and NEXUS_NODE_IMAGE"]
 fn a_punished_native_buyer_resumes_and_is_given_the_nex() {
     let world = World::new();
     let (url, _relay) = relay();
-    // The NEX lock stays one deep of two: the buyer never signs the redeem.
+    // The NX lock stays one deep of two: the buyer never signs the redeem.
     let (mut seller, offer, swap_id, seller_out) = world.offer_on(24, 2, Some(&url));
     let (mut buyer, _) = world.native_take(&offer, 24);
     world.drive(
@@ -1670,7 +1670,7 @@ fn a_punished_native_buyer_resumes_and_is_given_the_nex() {
 }
 
 /// A swap at three Nexus confirmations, the browser's buyer: once its claim
-/// is in a block over the lock it saw three deep, the NEX is its own, and
+/// is in a block over the lock it saw three deep, the NX is its own, and
 /// its status says `received`, the claim one deep, then two, with nothing
 /// to keep the page open for; at three it is `done`.
 #[test]
@@ -1739,10 +1739,10 @@ fn the_native_buyer_has_received_the_nex_while_the_claim_deepens() {
 }
 
 /// The relay goes once the browser's BTC lock is in a block, before the
-/// seller's NEX lock lands, and their session with it. A relayed offer
+/// seller's NX lock lands, and their session with it. A relayed offer
 /// meets nowhere else, and each rejoin is at the relay, so the two never
 /// meet again: the browser cancels at t1 and refunds to its wallet, and
-/// the seller learns `b` from the refund and claims its NEX back.
+/// the seller learns `b` from the refund and claims its NX back.
 #[test]
 #[ignore = "needs Docker, NEXUS_NODE_IMAGE and web/driver built"]
 fn the_browser_refunds_when_the_relay_goes() {

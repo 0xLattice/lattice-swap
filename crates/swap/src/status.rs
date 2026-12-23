@@ -14,7 +14,7 @@ use crate::{BitcoinView, Buyer, Machine, Outcome, Spent};
 ///   `refunded`, `punished`, `drained` or `aborted`. A punished buyer
 ///   asking the seller for `s` is `asking`; claiming with it, `finishing`.
 ///   Either way, `received` once the claim is in a block over a lock the
-///   buyer saw `nex_confirmations` deep: the NEX is at the buyer's
+///   buyer saw `nex_confirmations` deep: the NX is at the buyer's
 ///   address while the claim counts toward `nex_confirmations`, and the
 ///   swap ends `swapped` at that depth. A punished buyer that never saw
 ///   the lock stays `finishing` until then: a shallow reorg could take

@@ -1,4 +1,4 @@
-//! Nexus transactions for the swap: the transfers that lock NEX at the joint
+//! Nexus transactions for the swap: the transfers that lock NX at the joint
 //! key's address and claim it from there.
 //!
 //! Encoding, addresses and signing match Lattice 54.2.1 (cashew 5.0.3 DAG-CBOR)

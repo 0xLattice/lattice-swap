@@ -110,11 +110,11 @@ export class Buyer extends EventTarget {
 
   /** A swap of `offer`, an offer's text from a relay's board, that the
    * buyer agreed to by `policy` (`swap::offer::Policy`: `btc_amount`, in
-   * sat, in the offer's range, the `price` agreed to, in sat a NEX of
-   * 1,000,000 base units, and any bound to hold other than the CLI's),
+   * sat, in the offer's range, the `price` agreed to, in sat for
+   * 1,000,000 NX, and any bound to hold other than the CLI's),
    * funded from `wallet`: its record saved, nothing sent. It buys
    * `floor(btc_amount * 1000000 / price)` base units.
-   * The NEX goes to `nexAddress`, and a refund to the wallet. Refuses the
+   * The NX goes to `nexAddress`, and a refund to the wallet. Refuses the
    * offer as the CLI's `take` would, and while another swap runs. A swap
    * prepared before that never took its offer is dropped: nothing was sent
    * for it.
@@ -144,7 +144,7 @@ export class Buyer extends EventTarget {
         // The hello, sent once the seller has answered with these terms.
         pending: started.actions,
         taken: false,
-        // Where the NEX goes, for `status()`.
+        // Where the NX goes, for `status()`.
         nex_address: nexAddress,
       };
       await store.put(swapKey(record.swap_id), record);
@@ -161,7 +161,7 @@ export class Buyer extends EventTarget {
    * resumes a swap and retries its backends. A refunding swap watches no
    * Nexus, and never waits on one. A punished swap asks the seller for
    * `s` once again (`Buyer::resumed`), as eigenwallet asks its ASB to
-   * redeem cooperatively on every resume, and claims the NEX with it.
+   * redeem cooperatively on every resume, and claims the NX with it.
    * @returns {Promise<Buyer>} */
   static async resume(wallet, swapId) {
     const record = await wallet.config.store.get(swapKey(swapId));
@@ -196,7 +196,7 @@ export class Buyer extends EventTarget {
    *   in `fund-wallet`, the spendable balance the lock needs;
    * - `confirmations`: `{funding, lockSpend, cancelSpend, nexLock}`, as
    *   last seen, null where unseen; `nexLock` is the watched Nexus
-   *   transaction's depth: the NEX lock's, then, once claiming, the
+   *   transaction's depth: the NX lock's, then, once claiming, the
    *   claim's, from the state while `received`, so a resumed page shows
    *   it before its first Nexus round;
    * - `deadlines`: once the lock is in a block, `cancel`, the first block
@@ -217,7 +217,7 @@ export class Buyer extends EventTarget {
    * - `running`: the swap has taken its offer and not ended, as
    *   {@link Wallet#running} judges it: while it does, no other swap is
    *   prepared and the wallet withdraws nothing;
-   * - `btc_amount`, in sat, `price`, in sat a NEX of 1,000,000 base units,
+   * - `btc_amount`, in sat, `price`, in sat for 1,000,000 NX,
    *   `nex_amount`, in base units, what the seller locks, and `nex_fee`,
    *   in base units, what the claim pays of it, so the buyer receives
    *   `nex_amount - nex_fee`: the swap's terms, read from its
@@ -225,7 +225,7 @@ export class Buyer extends EventTarget {
    *   policy's amount, the only terms `#request` accepts;
    *   `btc_confirmations` and `nex_confirmations`, how deep each lock must
    *   be, for "1 of N";
-   * - `nexAddress`, where the NEX goes (null for a swap prepared before
+   * - `nexAddress`, where the NX goes (null for a swap prepared before
    *   it was recorded);
    * - `tip`, and `warning`, the last failure, if any.
    * @returns {object} */

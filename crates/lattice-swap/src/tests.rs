@@ -618,8 +618,8 @@ fn a_quote_works_across_its_whole_range() {
     let mut one = agreed();
     one.quote.min_btc_amount = one.quote.max_btc_amount;
     assert_eq!(one.check(), Ok(()));
-    // At the least it takes, the NEX must exceed its fee: 1000 NEX at 50
-    // sat a NEX is 50000 sat.
+    // At the least it takes, the NX must exceed its fee: 1000 NX at 50
+    // sat a million NX is 50000 sat.
     let mut low = agreed();
     low.quote.min_btc_amount = 50_049;
     let refused = low.check().unwrap_err();
@@ -637,7 +637,7 @@ fn a_quote_works_across_its_whole_range() {
         refused.contains(&format!("at {} sat", high.quote.max_btc_amount)),
         "{refused}"
     );
-    // No NEX at a price of 0.
+    // No NX at a price of 0.
     let mut free = agreed();
     free.quote.price = 0;
     assert!(free.check().is_err());
@@ -648,8 +648,8 @@ fn a_quote_works_across_its_whole_range() {
 /// sat, buys nothing.
 #[test]
 fn the_nex_is_rounded_down() {
-    assert_eq!(swap::offer::BASE_UNITS_PER_NEX, 1_000_000);
-    // 3 sat a NEX: a satoshi buys 333333 1/3 base units.
+    assert_eq!(swap::offer::NX_PER_PRICE, 1_000_000);
+    // 3 sat a million NX: a satoshi buys 333333 1/3 base units.
     let quote = Quote {
         price: 3,
         min_btc_amount: 0,
@@ -661,7 +661,7 @@ fn the_nex_is_rounded_down() {
     assert_eq!(quote.nex_amount(3), 1_000_000);
     assert_eq!(quote.nex_amount(10), 3_333_333);
     // Above a satoshi a base unit, the leftover reaches ceil(price / 10^6)
-    // - 1 sat: at 2500001 sat a NEX, a base unit costs 2.500001 sat, and 2
+    // - 1 sat: at 2500001 sat a million NX, a base unit costs 2.500001 sat, and 2
     // sat buy none.
     let dear = Quote {
         price: 2_500_001,
@@ -680,7 +680,7 @@ fn the_nex_is_rounded_down() {
     // Beyond u64, at most u64::MAX, which no terms take.
     assert_eq!(quote.nex_amount(u64::MAX / 2), u64::MAX);
     assert_eq!(Quote { price: 0, ..quote }.nex_amount(100), 0);
-    // The agreed offer, at 50000000 sat a NEX, 50 sat a base unit: 49 sat
+    // The agreed offer, at 50000000 sat a million NX, 50 sat a base unit: 49 sat
     // left over.
     let terms = agreed().terms(10_000_049);
     assert_eq!(
@@ -753,7 +753,7 @@ fn the_seller_answers_only_a_request_its_quote_holds() {
 }
 
 /// The buyer starts only on terms exactly the ones it asked for: its
-/// amount, and the NEX the signed price gives for it.
+/// amount, and the NX the signed price gives for it.
 #[test]
 fn the_buyer_takes_only_the_terms_it_asked_for() {
     let offer = agreed();
@@ -798,7 +798,7 @@ fn the_buyer_takes_only_the_terms_it_asked_for() {
     let refused = offer.check_answer(&policy, &declined).unwrap_err();
     assert_eq!(
         refused,
-        "refused by the seller: the price is 60000000 sat a NEX"
+        "refused by the seller: the price is 60000000 sat a million NX"
     );
 }
 
@@ -1442,7 +1442,7 @@ fn an_amount_that_cannot_pay_redeem_is_refused() {
     assert!(refused.contains("redeem pays two btc_fee"), "{refused}");
 }
 
-/// The library's `take` checks the offer and the NEX address itself,
+/// The library's `take` checks the offer and the NX address itself,
 /// before it dials anyone: a caller that skips them is refused all the
 /// same.
 #[test]
@@ -1974,7 +1974,7 @@ fn a_claiming_swap_file_loads_as_its_side() {
 }
 
 /// `offer` holds its own `btc_fee` to its node's fee floor, as `take`
-/// does: cancel, which the seller needs to reclaim its NEX, pays it as
+/// does: cancel, which the seller needs to reclaim its NX, pays it as
 /// signed.
 #[cfg(unix)]
 #[test]
@@ -3266,7 +3266,7 @@ fn take_on_an_esplora_waits_for_the_last_swap_to_end() {
     );
 }
 
-/// `offer` refuses mainnet NEX for BTC on another network than Bitcoin's,
+/// `offer` refuses mainnet NX for BTC on another network than Bitcoin's,
 /// before it asks any node, unless --test-btc-for-mainnet-nex opts in.
 #[test]
 fn offer_refuses_mainnet_nex_for_test_btc_unless_opted_in() {
@@ -3274,7 +3274,7 @@ fn offer_refuses_mainnet_nex_for_test_btc_unless_opted_in() {
         .unwrap_err()
         .to_string();
     assert!(
-        refused.contains("refused: mainnet NEX for signet BTC"),
+        refused.contains("refused: mainnet NX for signet BTC"),
         "{refused}"
     );
     // Opted in, it goes on to the next check, here a range below the
@@ -3291,7 +3291,7 @@ fn offer_refuses_mainnet_nex_for_test_btc_unless_opted_in() {
     assert!(refused.contains("at 2545 sat, btc_amount"), "{refused}");
 }
 
-/// `take`, and the library's, refuse an offer of mainnet NEX for BTC on
+/// `take`, and the library's, refuse an offer of mainnet NX for BTC on
 /// another network than Bitcoin's, unless the policy opts in, as
 /// --test-btc-for-mainnet-nex does.
 #[test]
@@ -3322,7 +3322,7 @@ fn take_refuses_mainnet_nex_for_test_btc_unless_opted_in() {
     };
     let refused = take(&[]).unwrap_err();
     assert!(
-        refused.starts_with("refused: mainnet NEX for signet BTC"),
+        refused.starts_with("refused: mainnet NX for signet BTC"),
         "{refused}"
     );
     assert_eq!(take(&["--test-btc-for-mainnet-nex"]), Ok(()));
@@ -3347,7 +3347,7 @@ fn take_refuses_mainnet_nex_for_test_btc_unless_opted_in() {
     .unwrap()
     .to_string();
     assert!(
-        refused.contains("refused: mainnet NEX for signet BTC"),
+        refused.contains("refused: mainnet NX for signet BTC"),
         "{refused}"
     );
 }

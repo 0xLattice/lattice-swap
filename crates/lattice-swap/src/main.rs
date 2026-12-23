@@ -1,4 +1,4 @@
-//! `lattice-swap`: one side of a NEX<->BTC swap, run against public nodes
+//! `lattice-swap`: one side of an NX<->BTC swap, run against public nodes
 //! by default, mempool.space's Esplora and a public Nexus read node, or the
 //! operator's own bitcoind or Esplora and lattice-node, each chain on its
 //! own.
@@ -59,7 +59,7 @@ const NO_KEY: &str = "the seller needs its Nexus key: --nex-key-file or LATTICE_
 #[command(
     name = "lattice-swap",
     version,
-    about = "Atomic swaps between NEX and BTC",
+    about = "Atomic swaps between NX and BTC",
     after_help = "Exit status of offer, take and resume: 0 Swapped, 3 Refunded, 4 Punished, \
                   5 Drained, 6 Aborted; 1 an error stopped the tool before the swap ended, and \
                   if the swap file exists it prints how to resume; 2 bad arguments. status \
@@ -72,11 +72,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Sell NEX for BTC. Prints an offer, one line, to hand to the buyer
+    /// Sell NX for BTC. Prints an offer, one line, to hand to the buyer
     /// privately or lists it on a relay, waits for the buyer, then runs the
     /// swap to its end.
     Offer(OfferArgs),
-    /// Buy NEX with BTC: dials the seller an offer names, or reaches it
+    /// Buy NX with BTC: dials the seller an offer names, or reaches it
     /// through the offer's relay, and runs the swap to its end.
     Take(TakeArgs),
     /// Carries on a swap from its swap file until it ends, from the chains
@@ -84,7 +84,7 @@ enum Command {
     /// party. A swap still waiting on a message cancels and refunds once its
     /// timelocks allow, so `refund` is this same command. A punished buyer
     /// asks the seller for its key share once on each resume, and claims
-    /// the NEX with it; a punished seller, here or in `offer`, keeps
+    /// the NX with it; a punished seller, here or in `offer`, keeps
     /// running to give it until the buyer has claimed or the lock never
     /// landed. Stopped before then, it answers again once resumed.
     #[command(visible_alias = "refund")]
@@ -170,7 +170,7 @@ struct RelayDirArgs {
 /// Defaults are this tool's settings, not protocol rules.
 #[derive(Args)]
 struct TermsArgs {
-    /// The price, in sats per NEX, 1 NEX = 1,000,000 base units.
+    /// The price, in sats per 1,000,000 NX.
     #[arg(long)]
     price: u64,
     /// The least BTC to receive, in satoshis.
@@ -182,7 +182,7 @@ struct TermsArgs {
     /// Paid by each Bitcoin swap transaction, in satoshis.
     #[arg(long)]
     btc_fee: u64,
-    /// Paid by the NEX lock and by the claim from it.
+    /// Paid by the NX lock and by the claim from it.
     #[arg(long)]
     nex_fee: u64,
     /// Bitcoin blocks after the lock confirms before cancel is valid; at
@@ -192,10 +192,10 @@ struct TermsArgs {
     /// Bitcoin blocks after cancel confirms before punish is valid.
     #[arg(long, default_value_t = 144)]
     t2: u16,
-    /// How deep the BTC lock must be before the NEX is locked.
+    /// How deep the BTC lock must be before the NX is locked.
     #[arg(long, default_value_t = 6)]
     btc_confirmations: u32,
-    /// How deep the NEX lock and the claims must be.
+    /// How deep the NX lock and the claims must be.
     #[arg(long, default_value_t = 12)]
     nex_confirmations: u64,
     /// Bitcoin blocks of slack before a timelock.
@@ -273,7 +273,7 @@ struct NodeArgs {
     /// lattice-node must follow that chain. Mainnet's by default.
     #[arg(long, default_value = swap_nexus_tx::MAINNET_GENESIS)]
     nexus_genesis: String,
-    /// Lets `offer` and `take` trade mainnet NEX for BTC on another
+    /// Lets `offer` and `take` trade mainnet NX for BTC on another
     /// --btc-network than bitcoin, whose coins are worth nothing: only to
     /// test with tiny amounts. Refused without it.
     #[arg(long)]
@@ -485,12 +485,12 @@ fn esplora_url(given: Option<&str>, network: Network) -> Result<String> {
 const SELLER_TRUSTS: [&str; 2] = [
     "the seller trusts mempool.space for how deep the buyer's BTC lock is: keep \
      --max-btc-amount small",
-    "the seller trusts the public Nexus node for its claim of the NEX back on a refund: keep \
+    "the seller trusts the public Nexus node for its claim of the NX back on a refund: keep \
      --max-btc-amount small",
 ];
 const BUYER_TRUSTS: [&str; 2] = [
     "the buyer trusts mempool.space to show Bitcoin in time to refund: keep --btc-amount small",
-    "the buyer trusts the public Nexus node for how deep the seller's NEX lock is: keep \
+    "the buyer trusts the public Nexus node for how deep the seller's NX lock is: keep \
      --btc-amount small",
 ];
 
@@ -695,7 +695,7 @@ struct BumpArgs {
     max_fee_fraction: f64,
     /// The oldest, in minutes, a Bitcoin tip may be, since its block time
     /// or since this tool first saw it, whichever is earlier, for the
-    /// seller to start a redeem or lock its NEX on it.
+    /// seller to start a redeem or lock its NX on it.
     #[arg(long, default_value_t = 90)]
     max_tip_age: u64,
     /// The most, in seconds, a round's Nexus requests may take, its reads
@@ -818,11 +818,11 @@ struct OfferArgs {
     /// The fee rate, in sat/vB, that each Bitcoin swap transaction must pay
     /// when bitcoind has no fee estimate, as on regtest. Otherwise its
     /// conservative estimate for 6 blocks is the floor: cancel, which the
-    /// seller needs to reclaim its NEX, pays btc-fee and is never bumped.
+    /// seller needs to reclaim its NX, pays btc-fee and is never bumped.
     #[arg(long)]
     min_btc_fee_rate: Option<u64>,
     /// The least nex-fee to offer, and the Nexus node's minRelayFee if
-    /// higher: the NEX lock and the claim from it pay nex-fee, and a fee
+    /// higher: the NX lock and the claim from it pay nex-fee, and a fee
     /// this node pools may still be below what the network relays.
     #[arg(long, default_value_t = 1)]
     min_nex_fee: u64,
@@ -841,7 +841,7 @@ struct OfferArgs {
 struct TakeArgs {
     /// A file holding the offer, or `-` to read it from standard input.
     offer: PathBuf,
-    /// Where the NEX is paid.
+    /// Where the NX is paid.
     #[arg(long)]
     nex_address: String,
     #[command(flatten)]
@@ -863,16 +863,16 @@ struct PolicyArgs {
     /// takes if left out, as eigenwallet swaps up to its seller's maximum.
     #[arg(long)]
     btc_amount: Option<u64>,
-    /// The price agreed to, in sats per NEX, 1 NEX = 1,000,000 base units.
+    /// The price agreed to, in sats per 1,000,000 NX.
     #[arg(long)]
     price: u64,
     /// The most each Bitcoin swap transaction may pay, in satoshis.
     #[arg(long, default_value_t = Bounds::DEFAULT.max_btc_fee)]
     max_btc_fee: u64,
-    /// The most the NEX lock and the claim from it may pay.
+    /// The most the NX lock and the claim from it may pay.
     #[arg(long, default_value_t = Bounds::DEFAULT.max_nex_fee)]
     max_nex_fee: u64,
-    /// The least the NEX lock and the claim from it may pay, and the Nexus
+    /// The least the NX lock and the claim from it may pay, and the Nexus
     /// node's minRelayFee if higher: a fee this node pools may still be
     /// below what the network relays.
     #[arg(long, default_value_t = Bounds::DEFAULT.min_nex_fee)]
@@ -901,7 +901,7 @@ struct PolicyArgs {
     /// conservative estimate for 6 blocks is the floor.
     #[arg(long)]
     min_btc_fee_rate: Option<u64>,
-    /// The fewest Nexus confirmations of the NEX lock this buyer accepts.
+    /// The fewest Nexus confirmations of the NX lock this buyer accepts.
     #[arg(long, default_value_t = Bounds::DEFAULT.min_nex_confirmations)]
     min_nex_confirmations: u64,
     /// The fewest Bitcoin blocks of slack before a timelock.
@@ -978,7 +978,7 @@ fn check_listen(listen: SocketAddr, advertise: Option<SocketAddr>) -> Result<()>
     }
 }
 
-/// The key resume runs with: required while the swap `signs` the NEX lock,
+/// The key resume runs with: required while the swap `signs` the NX lock,
 /// and, if given, the key of `address`, which the swap sells from: a lock
 /// signed with any other never verifies.
 fn seller_key(
@@ -1059,7 +1059,7 @@ fn offer(mut args: OfferArgs) -> Result<Outcome> {
     if template.nex_fee < floor {
         return Err(format!(
             "nex_fee is {}, below {floor}, --min-nex-fee or the node's minRelayFee: a fee \
-             the network does not relay leaves the NEX lock unmined",
+             the network does not relay leaves the NX lock unmined",
             template.nex_fee
         )
         .into());

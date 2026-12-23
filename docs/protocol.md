@@ -1,9 +1,9 @@
 # The swap protocol
 
-A seller has NEX and wants BTC; a buyer has BTC and wants NEX. The seller
+A seller has NX and wants BTC; a buyer has BTC and wants NX. The seller
 offers a quote, as eigenwallet's ASB quotes one (`BidQuote { price,
-min_quantity, max_quantity }`): a `price` in satoshis a NEX, one NEX being
-1,000,000 Nexus base units, as eigenwallet prices a whole XMR, and the least
+min_quantity, max_quantity }`): a `price` in satoshis a million NX, one NX being
+the smallest unit Nexus has, as eigenwallet prices a whole XMR, and the least
 and most BTC it takes, `min_btc_amount` and `max_btc_amount`. Beside it, the
 offer fixes every other term: the fees, the timelocks `t1` and `t2`, how
 many confirmations each chain needs, a `margin` of Bitcoin blocks of slack
@@ -13,7 +13,7 @@ An offer must work at every amount in its range: the range is not empty,
 and the terms below hold at both its ends.
 
 The buyer picks `btc_amount` in the range, and buys `nex_amount =
-floor(btc_amount × 1000000 / price)` base units, computed without overflow:
+floor(btc_amount × 1000000 / price)` NX, computed without overflow:
 rounded down, as eigenwallet's `Rate::quote` truncates its XMR amount, so
 what is left of `btc_amount`, at most `ceil(price / 1000000) − 1` sat, buys
 nothing. `nex_amount` never falls as `btc_amount` grows, so terms that
@@ -24,7 +24,7 @@ seller fixes the terms at that amount when the buyer takes the offer.
 
 Each party makes fresh secrets for every swap: a Bitcoin key, and a key
 share that exists on both curves, ed25519 for Nexus and secp256k1 for
-Bitcoin, with a proof that the two halves are the same scalar. The NEX is
+Bitcoin, with a proof that the two halves are the same scalar. The NX is
 locked at the Nexus address of the joint key `(s + b)·G`, where `s` is the
 seller's share and `b` the buyer's. Whoever learns both shares can spend
 from it. Nexus needs nothing new: the lock is an ordinary transfer, and so
@@ -78,12 +78,12 @@ swap id.
    signature. The buyer then broadcasts the funding transaction.
 4. Once the lock is `btc_confirmations` deep, S transfers `nex_amount` to
    the lock address. Once that is mined, S sends `NexLocked` with its CID.
-5. B checks the NEX lock on its own node and sends `RedeemSignature`, its
+5. B checks the NX lock on its own node and sends `RedeemSignature`, its
    redeem adaptor signature. The buyer checks that the transaction is on
    Nexus, credits the lock address at least `nex_amount`, and is
    `nex_confirmations` deep. It also checks that the lock address holds at
    least `nex_amount` and has never signed, and that its node is synced.
-6. S redeems the BTC, which reveals `s`. B claims the NEX.
+6. S redeems the BTC, which reveals `s`. B claims the NX.
 
 A lost session ends nothing. From the hellos until S holds the redeem
 signature, S stays reachable and B reaches it again, as eigenwallet's ASB
@@ -107,7 +107,7 @@ in eigenwallet.
 ## When something goes wrong
 
 - If S never redeems, B cancels after `t1` and refunds, which reveals `b`.
-  S then claims its NEX back.
+  S then claims its NX back.
 - If B never refunds, S punishes after `t2` and keeps the BTC.
 - S stops starting to broadcast the redeem once the lock is `t1 - margin +
   1` deep, so a redeem it starts sending has `margin - 1` blocks to confirm
@@ -118,11 +118,11 @@ in eigenwallet.
   still in the mempool. Only a cancel in a block stops it; a reorg that
   puts that cancel back in the mempool starts it again, even with a refund
   pooled on that cancel: only a B racing the redeem sends one, and B holds
-  `s` and may have taken the NEX already. Once due, S broadcasts cancel
+  `s` and may have taken the NX already. Once due, S broadcasts cancel
   beside a redeem missing from its node: a redeem in the mempool refuses
   it, paying twice its fee, but one refused for another reason leaves S
   its path to punish. A refund gives S `b`, even in the mempool, and S
-  claims the NEX. A claim that lands means S fights for the redeem no
+  claims the NX. A claim that lands means S fights for the redeem no
   longer. Until then, while it holds a redeem sent or seen, S goes on
   watching Bitcoin: it fights for that redeem until the cancel is in a
   block, and goes on until the refund is `btc_confirmations` deep. A
@@ -146,21 +146,21 @@ in eigenwallet.
   otherwise leaves only the claim. A claim that lands, or finds nothing was
   locked, ends the swap `Refunded` at the next Bitcoin view that shows no
   punish can win: before `t2`, or against a refund in a block.
-- After a punish `btc_confirmations` deep, the NEX, if S locked it, waits
+- After a punish `btc_confirmations` deep, the NX, if S locked it, waits
   at the lock address, which only `s` and `b` together spend: as
   eigenwallet's ASB answers `cooperative_xmr_redeem_after_punish`, S gives
-  B `s` when asked, and B claims the NEX. Each side meets the other again
+  B `s` when asked, and B claims the NX. Each side meets the other again
   at the rejoin rendezvous, under the same keys, so only the swap's own
   buyer is answered. B → S `ShareRequest`; S → B `ShareAnswer`: `Share`
   with `s`, or `Refused` with why. S answers `Share` only in `Punished`,
-  which it enters with a punish `btc_confirmations` deep and a NEX lock
+  which it enters with a punish `btc_confirmations` deep and an NX lock
   signed, and only if the swap cost it at most a quarter of `btc_amount`,
   ending `Punished` at once otherwise,
   as eigenwallet's ASB refuses once a swap lost it more: `btc_amount` but
   for what punish paid it, less the fee of the child that bumped punish,
   which a B racing a refund after `t2` drives up, up to all of its payout.
   Without that check, a B could make S burn its BTC in fees, then take
-  the NEX all the same. Anywhere else S answers `Refused`, as not
+  the NX all the same. Anywhere else S answers `Refused`, as not
   punished. `s` cannot give
   B the BTC too: B holds only `b` and its own Bitcoin key, and the BTC
   left the cancel output in a punish `btc_confirmations` deep, the depth
@@ -189,7 +189,7 @@ in eigenwallet.
   fork blocks of full difficulty from where the node left the network
   until the lock is `t1` deep. The one thing a stale node
   makes unsafe is the redeem window, which such a node shows open after it
-  closed: S starts a redeem, and locks the NEX, only on a view whose node
+  closed: S starts a redeem, and locks the NX, only on a view whose node
   has every block of the best header chain it knows and whose tip is at
   most `max_tip_age` old, 90 minutes by default. The tip's age counts from
   the earlier of its block time and when S's driver first saw it: a block
@@ -203,10 +203,10 @@ in eigenwallet.
   swap, run a well-connected one. S's driver does not also bound the
   window by its clock: the window is set in blocks, which come at no fixed
   rate, and a clock bound tight enough to matter would close it before the
-  NEX lock could be deep enough for B, so most swaps would cancel.
+  NX lock could be deep enough for B, so most swaps would cancel.
 - Before anything is at stake, a party whose counterparty goes quiet
   aborts.
-- A seller that signed a NEX lock and then learned `b` keeps waiting while
+- A seller that signed an NX lock and then learned `b` keeps waiting while
   the lock address holds less than `nex_amount`, because the lock can still
   land until the seller's nonce passes it. The operator ends the wait by
   spending once from the seller's Nexus wallet at that nonce. Once that is
@@ -254,7 +254,7 @@ The buyer funds the lock from its wallet at its node's estimate or else a
 fallback rate, or the mempool's minimum if higher, and not capped by the
 most a bump pays, so the lock relays when it is funded.
 
-The NEX lock and the claim from it each pay `nex_fee`, below `nex_amount`,
+The NX lock and the claim from it each pay `nex_fee`, below `nex_amount`,
 the claim out of `nex_amount`. The claim's fee is fixed by the terms, never a
 node's momentary relay floor, so every copy of a party signs the same claim;
 a claimant whose node's floor is above `nex_fee` waits for one that takes it.
@@ -274,13 +274,13 @@ up where it stopped.
 
 ## Outcomes
 
-- `Swapped`: the buyer has the NEX, the seller the BTC.
-- `Refunded`: the buyer has its BTC back, and the seller has its NEX if it
+- `Swapped`: the buyer has the NX, the seller the BTC.
+- `Refunded`: the buyer has its BTC back, and the seller has its NX if it
   locked any.
 - `Punished`: the seller took the BTC through punish. Its claim of the
-  NEX, if it learned `b` from a refund that missed `t2`, may land too: a
+  NX, if it learned `b` from a refund that missed `t2`, may land too: a
   claim still pending is seen through before the swap ends. A seller that
-  locked NEX ends once the buyer, given `s`, has claimed it, or the lock
+  locked NX ends once the buyer, given `s`, has claimed it, or the lock
   never landed, or at once if the swap cost it over a quarter; a punished
   buyer's run ends so when the seller does not give `s`, and a resume
   asks again. A buyer that claims with `s` ends `Swapped`.

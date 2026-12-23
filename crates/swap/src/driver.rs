@@ -232,7 +232,7 @@ pub struct Driver<M, B, T> {
     pub poll: Duration,
     /// How long a counterparty may stay quiet before anything is at stake.
     pub message_timeout: Duration,
-    /// The seller's Nexus wallet key, which signs the NEX lock: set it
+    /// The seller's Nexus wallet key, which signs the NX lock: set it
     /// before running a seller. Kept here and never in the state file.
     pub nex_key: Option<SecretBytes>,
     /// The feerate a bump, and the lock funding, pays for when the node has
@@ -246,16 +246,16 @@ pub struct Driver<M, B, T> {
     /// 1; [`Driver::run_until`] refuses any other value. The default, all
     /// of it but dust, holds for every spend this driver bumps: a redeem
     /// once broadcast may be in some mempool, so `s` may be public, and
-    /// losing it then loses the BTC and the NEX; a refund lost to punish
+    /// losing it then loses the BTC and the NX; a refund lost to punish
     /// loses the BTC; and the seller bumps punish only from `t2`, against
     /// no refund or one only in the mempool, which missed `t2`: lost, that
-    /// BTC is the buyer's while the NEX may be too. Any BTC kept beats
+    /// BTC is the buyer's while the NX may be too. Any BTC kept beats
     /// none.
     pub max_fee_fraction: f64,
     /// The oldest a Bitcoin tip may be for a view not to be stale: see
     /// [`bitcoin_view`]. A node that stalled, or that someone cut off from
     /// the network, shows the redeem window still open after it closed: on
-    /// a stale view the seller starts no redeem and locks no NEX, and the
+    /// a stale view the seller starts no redeem and locks no NX, and the
     /// driver warns, once it has lasted [`WARN_AGAIN`] and again every
     /// [`WARN_AGAIN`], until the node catches up. Every other spend, and
     /// every bump, goes on: a stale view at worst delays them.
